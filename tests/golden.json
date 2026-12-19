@@ -3281,8 +3281,14 @@
   }
  ],
  "public_api": [
+  "CatacombsSetup",
+  "CorpseSetup",
+  "ExperimentationSetup",
   "ITEM_DATA",
   "MAGIC_FIND_BONUSES",
+  "MeterDrop",
+  "MeterSetup",
+  "NucleusSetup",
   "PriceBundle",
   "SelectionStep",
   "SlayerItem",

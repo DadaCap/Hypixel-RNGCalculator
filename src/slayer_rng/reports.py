@@ -1,12 +1,12 @@
 """Text tables for the calculator's results."""
 
-from .core.probability import expected_kills, magic_find_chance, selected_survival_curve
-from .core.setup import SlayerSetup
+from .core.models import MeterDrop
+from .core.probability import expected_kills, selected_survival_curve
+from .core.setup import MeterSetup
 from .core.strategy import search_activate_point, search_deselect_point
-from .data.items import items_for_tier
 from .services.planner import SelectionStep
-from .services.prices import get_prices, price_for
-from .services.valuation import coins_per_exp
+from .services.prices import get_prices
+from .services.valuation import coins_per_exp, drop_value
 
 try:
     from tabulate import tabulate
@@ -22,14 +22,13 @@ def _require_tabulate(caller_name: str) -> None:
 
 
 def _best_meter_use(
-    chance: float, required_exp: float, exp_per_kill: float, base_multiplier: float, max_multiplier: float
+    drop: MeterDrop, exp_per_kill: float, base_multiplier: float, max_multiplier: float
 ) -> tuple[float, str]:
     """Return (expected kills, label) for the fastest way to use the meter."""
-    always_kills = expected_kills(
-        selected_survival_curve(chance, required_exp, exp_per_kill, base_multiplier, max_multiplier)
-    )
-    deselect = search_deselect_point(chance, required_exp, exp_per_kill, base_multiplier, max_multiplier)
-    activate = search_activate_point(chance, required_exp, exp_per_kill, base_multiplier, max_multiplier)
+    curve_inputs = (drop.chance, drop.required_exp, exp_per_kill, base_multiplier, max_multiplier)
+    always_kills = expected_kills(selected_survival_curve(*curve_inputs))
+    deselect = search_deselect_point(*curve_inputs)
+    activate = search_activate_point(*curve_inputs)
 
     if deselect.expected_kills <= min(activate.expected_kills, always_kills) + _EPSILON:
         if deselect.switch_kill == deselect.guaranteed_kill:
@@ -53,29 +52,31 @@ def _best_meter_use(
 
 
 def compare_meter_strategies(
-    setup: SlayerSetup,
+    setup: MeterSetup,
     base_multiplier: float = 1.0,
     max_multiplier: float = 3.0,
     tablefmt: str = "grid",
 ) -> str:
-    """Return a table of coins per EXP (CPE), coins per boss (CPB) and the best meter use."""
+    """Return a table of coins per EXP (CPE), coins per action, and the best meter use.
+
+    The second header is CP plus the first letter of the action, such as CPB for a boss or CPR for a run.
+    """
     _require_tabulate("compare_meter_strategies")
 
     prices = get_prices()
     rows = []
     cpe_by_name = {}
-    for item in items_for_tier(setup.slayer, setup.tier):
-        chance = magic_find_chance(item.base_chance(setup.tier), setup.final_magic_find)
-        required_exp = item.required_exp(setup.completed_tier)
-        kills, label = _best_meter_use(chance, required_exp, setup.exp_per_kill, base_multiplier, max_multiplier)
-        cpe = coins_per_exp(item.amount(setup.tier) * price_for(item, prices), kills, setup.exp_per_kill)
-        rows.append([item.name, f"{cpe:,.2f}", f"{cpe * setup.exp_per_kill:,.2f}", label])
-        cpe_by_name[item.name] = cpe
+    exp = setup.exp_per_action
+    for drop in setup.drops():
+        kills, label = _best_meter_use(drop, exp, base_multiplier, max_multiplier)
+        cpe = coins_per_exp(drop_value(drop, prices), kills, exp)
+        rows.append([drop.name, f"{cpe:,.2f}", f"{cpe * exp:,.2f}", label])
+        cpe_by_name[drop.name] = cpe
 
     rows.append(["BEST", "", "", f": {max(cpe_by_name, key=cpe_by_name.__getitem__)}"])
     return tabulate(
         rows,
-        headers=["Item", "CPE", "CPB", "Meter"],
+        headers=["Item", "CPE", f"CP{setup.action[0].upper()}", "Meter"],
         tablefmt=tablefmt,
         disable_numparse=True,
         colalign=("left", "right", "right", "left"),

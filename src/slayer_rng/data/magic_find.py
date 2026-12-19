@@ -14,7 +14,7 @@ class MagicFindBonus:
     key: str
     label: str
     magic_find: dict[int, float]
-    slayer: SlayerType | None = None
+    slayers: tuple[SlayerType, ...] = tuple(SlayerType)
     min_tier: int = 3
 
     @property
@@ -29,7 +29,7 @@ class MagicFindBonus:
         return ", ".join(map(str, levels))
 
     def applies_to(self, slayer: SlayerType, tier: int) -> bool:
-        return self.slayer in (None, slayer) and tier >= self.min_tier
+        return slayer in self.slayers and tier >= self.min_tier
 
 
 def _toggle(magic_find: float) -> dict[int, float]:
@@ -37,19 +37,31 @@ def _toggle(magic_find: float) -> dict[int, float]:
 
 
 _SLAYER_LEVELS = {**{level: level for level in range(9)}, 9: 10}
+_VAMPIRE_LEVELS = {**{level: level for level in range(5)}, 5: 6}
 _FORTUNE_LEVELS = {level: level / 2 for level in range(11)}
-_SPIDER, _WOLF = SlayerType.SPIDER, SlayerType.WOLF
+_SPIDER, _WOLF = (SlayerType.SPIDER,), (SlayerType.WOLF,)
+_VAMPIRE = (SlayerType.VAMPIRE,)
+# The Vampire boss is in the Rift, where the other bonuses do not work.
+_OUTSIDE_RIFT = tuple(slayer for slayer in SlayerType if slayer is not SlayerType.VAMPIRE)
 
 MAGIC_FIND_BONUSES = (
-    MagicFindBonus("slayer_level", "Slayer level for this boss", _SLAYER_LEVELS),
+    MagicFindBonus("slayer_level", "Slayer level for this boss", _SLAYER_LEVELS, _OUTSIDE_RIFT),
+    MagicFindBonus("slayer_level", "Slayer level for this boss", _VAMPIRE_LEVELS, _VAMPIRE),
     MagicFindBonus(
         "habanero_tactics",
         "Habanero Tactics level on your slayer weapon, 0 without Smoldering Polarization",
         {0: 0, 4: 4, 5: 5},
+        _OUTSIDE_RIFT,
     ),
-    MagicFindBonus("wolf_fur_mixin", "Wolf Fur Mixin active", _toggle(5)),
-    MagicFindBonus("pathfinder", "Mayor Aatrox's Pathfinder perk active", _toggle(20)),
+    MagicFindBonus("wolf_fur_mixin", "Wolf Fur Mixin active", _toggle(5), _OUTSIDE_RIFT),
+    MagicFindBonus("pathfinder", "Mayor Aatrox's Pathfinder perk active", _toggle(20), _OUTSIDE_RIFT),
     MagicFindBonus("shuriken", "Boss tagged with an Extremely Real Shuriken", _toggle(5)),
+    MagicFindBonus("undead_fortune", "Undead Fortune level (Drowned Shard)", _FORTUNE_LEVELS, (SlayerType.ZOMBIE,)),
+    MagicFindBonus("mayfly_stew", "Mayfly Stew eaten (Year of the Witch)", _toggle(1), (SlayerType.ZOMBIE,)),
+    MagicFindBonus("void_porridge", "Void Porridge eaten (Year of the Witch)", _toggle(1), (SlayerType.ENDERMAN,)),
+    MagicFindBonus(
+        "flaming_hot_chilli", "Flaming Hot Chilli eaten (Year of the Witch)", _toggle(1), (SlayerType.BLAZE,)
+    ),
     MagicFindBonus("shriveled_bracelet", "Shriveled Bracelet worn", _toggle(5), _SPIDER),
     MagicFindBonus("arthropod_fortune", "Arthropod Fortune level (Black Widow Shard)", _FORTUNE_LEVELS, _SPIDER),
     MagicFindBonus("spider_eye_soup", "Spider Eye Soup eaten (Year of the Witch)", _toggle(1), _SPIDER),

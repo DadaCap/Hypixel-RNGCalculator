@@ -112,7 +112,7 @@ def test_main_script_uses_its_arguments(slayer, monkeypatch, capsys, arguments, 
         (["spider"], "required: --tier"),
         (["spider", "--tier", "2"], "tier must be one of"),
         (["spider", "--tier", "5", "--pity-level", "11"], "pity_level must be between 0 and 10"),
-        (["wolf", "--tier", "5", "--shriveled-bracelet"], "shriveled_bracelet must be a bonus that applies to wolf"),
+        (["wolf", "--tier", "5", "--shriveled-bracelet"], "unrecognized arguments: --shriveled-bracelet"),
         (["wolf", "--tier", "5", "--habanero-tactics", "3"], "habanero_tactics must be 0, 4, 5, got 3"),
     ],
 )
@@ -166,7 +166,7 @@ def answer_prompts(monkeypatch, *answers):
             15,
         ),
         (
-            ["zombie", "spider", "", "2", "4", "3", "", "11", "1", "-1", "abc", "10", "10", "8", "3", "4", "maybe", "n"]
+            ["dragon", "spider", "", "2", "4", "3", "", "11", "1", "-1", "abc", "10", "10", "8", "3", "4", "maybe", "n"]
             + [""] * 5,
             "SPIDER",
             {

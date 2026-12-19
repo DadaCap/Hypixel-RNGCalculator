@@ -21,6 +21,25 @@ def _dye(skyblock_id: str, name: str) -> SlayerItem:
 
 _PARAGON_SHARD = SlayerItem("SHARD_PARAGON", "Paragon Shard", _PARAGON_CHANCES[5], 4, chance_by_tier=_PARAGON_CHANCES)
 
+_ZOMBIE_ITEMS = [
+    _dye("DYE_MATCHA", "Matcha Dye"),
+    SlayerItem("FOUL_FLESH", "Foul Flesh", 10, 2, amount_by_tier={4: 2, 5: 3}),
+    SlayerItem("RUNE_ZOMBIE_SLAYER;1", "Pestilence Rune I", 0.25, 2, "auction"),
+    SlayerItem("UNDEAD_CATALYST", "Undead Catalyst", 1, 2),
+    SlayerItem("REVENANT_CATALYST", "Revenant Catalyst", 0.5, 2),
+    SlayerItem("SHARD_REVENANT", "Revenant Shard", 1, 3),
+    SlayerItem("ENCHANTMENT_SMITE;6", "Enchanted Book (Smite VI)", 0.25, 3),
+    SlayerItem("BEHEADED_HORROR", "Beheaded Horror", 0.1, 3, "auction"),
+    _PARAGON_SHARD,
+    SlayerItem("RUNE_SNAKE;1", "Snake Rune I", 0.15, 4, "auction"),
+    SlayerItem("FESTERING_MAGGOT", "Festering Maggot", 0.1, 4),
+    SlayerItem("SCYTHE_BLADE", "Scythe Blade", 0.2, 4, "auction", chance_by_tier={4: 0.1, 5: 0.2}),
+    SlayerItem("REVENANT_VISCERA", "Revenant Viscera", 10, 5),
+    SlayerItem("SEVERED_HAND", "Severed Hand", 0.075, 5),
+    SlayerItem("SHARD_OF_THE_SHREDDED", "Shredded Sinew", 0.1, 5, "auction"),
+    SlayerItem("WARDEN_HEART", "Warden Heart", 0.02, 5, "auction"),
+]
+
 _SPIDER_ITEMS = [
     _dye("DYE_BRICK_RED", "Brick Red Dye"),
     SlayerItem("TOXIC_ARROW_POISON", "Toxic Arrow Poison", 5, 2, amount_by_tier={2: 8, 3: 16, 4: 32, 5: 64}),
@@ -54,9 +73,85 @@ _WOLF_ITEMS = [
     _dye("DYE_CELESTE", "Celeste Dye"),
 ]
 
+_ENDERMAN_ITEMS = [
+    _dye("DYE_BYZANTIUM", "Byzantium Dye"),
+    SlayerItem("TWILIGHT_ARROW_POISON", "Twilight Arrow Poison", 5, 2, amount_by_tier={2: 16, 3: 32, 4: 64}),
+    SlayerItem("SUMMONING_EYE", "Summoning Eye", 1, 2),
+    SlayerItem("RUNE_ENDERSNAKE;1", "Endersnake Rune I", 0.25, 2, "auction"),
+    SlayerItem("ENCHANTMENT_MANA_STEAL;1", "Enchanted Book (Mana Steal I)", 2.5, 3),
+    SlayerItem("TRANSMISSION_TUNER", "Transmission Tuner", 2.5, 3),
+    SlayerItem("HAZMAT_ENDERMAN", "Hazmat Enderman", 1, 3),
+    SlayerItem("NULL_ATOM", "Null Atom", 5, 3),
+    SlayerItem("ENCHANTMENT_BIG_BRAIN;3", "Enchanted Book (Big Brain III)", 0.25, 3),
+    SlayerItem("POCKET_ESPRESSO_MACHINE", "Pocket Espresso Machine", 0.5, 4, "auction"),
+    _PARAGON_SHARD,
+    SlayerItem("ENCHANTMENT_SMARTY_PANTS;1", "Enchanted Book (Smarty Pants I)", 2, 4),
+    SlayerItem("RUNE_DRAGON;1", "End Rune I", 0.5, 4, "auction"),
+    SlayerItem("HANDY_BLOOD_CHALICE", "Handy Blood Chalice", 0.25, 4, "auction"),
+    SlayerItem("SINFUL_DICE", "Sinful Dice", 0.25, 4, "auction"),
+    SlayerItem(
+        "EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER", "Exceedingly Rare Ender Artifact Upgrade", 0.05, 4, "auction"
+    ),
+    SlayerItem("ETHERWARP_MERGER", "Etherwarp Merger", 0.5, 4, "auction"),
+    SlayerItem("PET_SKIN_ENDERMAN_SLAYER", "Void Conqueror Enderman Skin", 0.25, 4, "auction"),
+    SlayerItem("RUNE_ENCHANT;1", "Enchant Rune I", 0.075, 4, "auction"),
+    SlayerItem("ENDSTONE_IDOL", "End Stone Idol", 0.075, 4),
+    SlayerItem("JUDGEMENT_CORE", "Judgement Core", 0.075, 4, "auction"),
+]
+
+# From the boss page: the wiki's copy of this meter menu still shows the loot table from before 0.27.3.
+_BLAZE_ITEMS = [
+    _dye("DYE_FLAME", "Flame Dye"),
+    SlayerItem("ENCHANTED_BLAZE_POWDER", "Enchanted Blaze Powder", 5, 2, amount_by_tier={2: 2, 3: 8, 4: 16}),
+    SlayerItem("ARROW_BUNDLE_MAGMA", "Bundle of Magma Arrows", 5, 2),
+    # No price source lists this potion; the id is a placeholder.
+    SlayerItem("WISP_ICE_FLAVORED_WATER", "Wisp's Ice-Flavored Water I", 2.5, 2, "auction"),
+    SlayerItem("RUNE_LAVATEARS;1", "Lavatears Rune I", 2.5, 2, "auction"),
+    SlayerItem("MANA_DISINTEGRATOR", "Mana Disintegrator", 2.5, 2),
+    SlayerItem("SCORCHED_BOOKS", "Scorched Books", 1, 2),
+    SlayerItem("CRUDE_GABAGOOL_DISTILLATE", "Gabagool Distillate", 5, 2, amount_by_tier={2: 4, 3: 16, 4: 32}),
+    SlayerItem("KELVIN_INVERTER", "Kelvin Inverter", 2.5, 2),
+    SlayerItem("SHARD_INFERNO_DEMONLORD", "Inferno Demonlord Shard", 2, 2),
+    SlayerItem("SCORCHED_POWER_CRYSTAL", "Scorched Power Crystal", 2.5, 3),
+    SlayerItem("ARCHFIEND_DICE", "Archfiend Dice", 1, 3, "auction"),
+    SlayerItem("ENCHANTMENT_SMOLDERING;6", "Enchanted Book (Smoldering VI)", 0.25, 3),
+    SlayerItem("FINE_OPAL_GEM", "Fine Opal Gemstone", 2.5, 4, amount_by_tier={4: 1.5}),
+    _PARAGON_SHARD,
+    SlayerItem("ENCHANTMENT_ULTIMATE_REITERATE;1", "Enchanted Book (Duplex I)", 2, 4),
+    SlayerItem("RUNE_FIERY_BURST;1", "Fiery Burst Rune I", 0.25, 4, "auction"),
+    SlayerItem("HIGH_CLASS_ARCHFIEND_DICE", "High Class Archfiend Dice", 0.25, 4, "auction"),
+    SlayerItem("SUBZERO_INVERTER", "Subzero Inverter", 0.1, 4),
+    SlayerItem("WILSON_ENGINEERING_PLANS", "Wilson's Engineering Plans", 0.1, 4, "auction"),
+    SlayerItem("ENCHANTMENT_SHARPNESS;7", "Enchanted Book (Sharpness VII)", 0.05, 4),
+]
+
+_VAMPIRE_ITEMS = [
+    SlayerItem(
+        "DYE_SANGRIA",
+        "Sangria Dye",
+        0.02,
+        1,
+        "auction",
+        chance_by_tier={1: 100 / 25_000, 2: 100 / 20_000, 3: 100 / 15_000, 4: 100 / 10_000, 5: 100 / 5_000},
+        fixed_required_exp=500_000,
+    ),
+    SlayerItem("ENCHANTED_BOOK_BUNDLE_QUANTUM", "Enchanted Book Bundle (Quantum III)", 10, 2, "auction"),
+    SlayerItem("RUNE_SOULTWIST;1", "Soultwist Rune I", 10, 2, "auction"),
+    SlayerItem("BUBBA_BLISTER", "Bubba Blister", 7.5, 2),
+    SlayerItem("CHOCOLATE_CHIP", "Fang-tastic Chocolate Chip", 7.5, 2),
+    SlayerItem("GUARDIAN_LUCKY_BLOCK", "Guardian Lucky Block", 5, 3),
+    SlayerItem("MCGRUBBER_BURGER", "McGrubber's Burger", 2.5, 4, "auction"),
+    SlayerItem("UNFANGED_VAMPIRE_PART", "Unfanged Vampire Part", 1, 4, "auction"),
+    SlayerItem("ENCHANTED_BOOK_BUNDLE_THE_ONE", "Enchanted Book Bundle (The One)", 1.75, 5, "auction"),
+]
+
 ITEM_DATA: dict[SlayerType, list[SlayerItem]] = {
+    SlayerType.ZOMBIE: _ZOMBIE_ITEMS,
     SlayerType.SPIDER: _SPIDER_ITEMS,
     SlayerType.WOLF: _WOLF_ITEMS,
+    SlayerType.ENDERMAN: _ENDERMAN_ITEMS,
+    SlayerType.BLAZE: _BLAZE_ITEMS,
+    SlayerType.VAMPIRE: _VAMPIRE_ITEMS,
 }
 
 

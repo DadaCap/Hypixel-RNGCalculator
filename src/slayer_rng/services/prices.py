@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from ..core.models import SlayerItem
+from ..core.models import MeterDrop, SlayerItem
 from .price_sources import (
     SKYHELPER_CACHE_TTL_SECONDS,
     fetch_auction_price,
@@ -31,13 +31,19 @@ def get_prices(cache: bool = True, cache_ttl: float = SKYHELPER_CACHE_TTL_SECOND
     )
 
 
-def price_for(item: SlayerItem, prices: PriceBundle) -> float:
-    """Return the unit price from the item's market, then SkyHelper, then 0."""
+def price_for(item: SlayerItem | MeterDrop, prices: PriceBundle) -> float:
+    """Return the unit price from the item's market, then SkyHelper, then 0.
+
+    "untradeable" items are worth 0, whatever SkyHelper lists.
+    Pets use the "skyhelper" market, because Coflnet mixes all levels and rarities under one tag.
+    """
+    if item.market_type == "untradeable":
+        return 0.0
     if item.market_type == "bazaar":
         price = prices.bazaar.get(_market_id(item.skyblock_id))
         if price:
             return float(price)
-    else:
+    elif item.market_type == "auction":
         price = fetch_auction_price(item.skyblock_id)
         if price is not None:
             return float(price)

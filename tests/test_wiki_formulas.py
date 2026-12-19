@@ -2,7 +2,7 @@
 
 import pytest
 
-from slayer_rng.core.probability import magic_find_chance, selected_drop_chance
+from slayer_rng.core.probability import magic_find_chance, proportional_chance, selected_drop_chance
 
 WIKI_REQUIRED_EXP = {
     "SPIDER": {
@@ -75,7 +75,8 @@ def test_amount_by_tier(slayer, slayer_name, skyblock_id, amounts):
     [(0, 0, 0.01), (0, 200, 0.03), (0.25, 0, 0.015), (0.5, 100, 0.04), (0.999999, 0, 0.03), (1, 0, 1), (0.5, 1e6, 1)],
 )
 def test_selected_chance_with_magic_find(fill, magic_find, expected):
-    chance = selected_drop_chance(fill, magic_find_chance(0.01, magic_find), 1.0, 3.0)
+    base = proportional_chance(magic_find_chance(0.01, magic_find))
+    chance = selected_drop_chance(fill, base, 1.0, 3.0)
     assert chance == pytest.approx(expected, rel=1e-5)
 
 
@@ -91,8 +92,8 @@ def test_tier_is_required(slayer):
 @pytest.mark.parametrize(
     ("tier", "pity_level", "exp"), [(3, 0, 100), (4, 0, 500), (5, 0, 1_500), (4, 10, 550), (5, 10, 1_650)]
 )
-def test_exp_per_kill_from_tier_and_pity(slayer, tier, pity_level, exp):
-    assert make_setup(slayer, tier=tier, pity_level=pity_level).exp_per_kill == exp
+def test_exp_per_action_from_tier_and_pity(slayer, tier, pity_level, exp):
+    assert make_setup(slayer, tier=tier, pity_level=pity_level).exp_per_action == exp
 
 
 @pytest.mark.parametrize(
