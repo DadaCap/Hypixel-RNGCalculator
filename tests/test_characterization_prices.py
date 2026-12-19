@@ -1,4 +1,6 @@
 """Locks in price lookup, fallback and caching behaviour."""
+
+import http.client
 import importlib
 import sys
 import time
@@ -8,6 +10,14 @@ import pytest
 from conftest import _forget_package, sale
 
 OFFLINE = urllib.error.URLError("offline")
+FAILURES = [
+    OFFLINE,
+    TimeoutError("timed out"),
+    http.client.IncompleteRead(b""),
+    http.client.RemoteDisconnected("closed"),
+    b"not json",
+    b"\xff",
+]
 
 
 @pytest.fixture
@@ -63,13 +73,13 @@ def test_no_recent_sales_uses_lowest_active_bin(slayer, network, auction_item):
     assert slayer.price_for(auction_item, bundle(slayer)) == 30.0
 
 
-@pytest.mark.parametrize("failure", [OFFLINE, b"not json"])
+@pytest.mark.parametrize("failure", FAILURES)
 def test_auction_failure_uses_skyhelper(slayer, network, auction_item, failure):
     network.sold = network.active = failure
     assert slayer.price_for(auction_item, bundle(slayer)) == 9.0
 
 
-@pytest.mark.parametrize("failure", [OFFLINE, b"not json"])
+@pytest.mark.parametrize("failure", FAILURES)
 def test_everything_down_gives_empty_prices(slayer, network, auction_item, failure):
     network.skyhelper = network.bazaar = network.sold = network.active = failure
     prices = slayer.get_prices()

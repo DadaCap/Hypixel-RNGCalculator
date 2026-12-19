@@ -1,4 +1,5 @@
 """Locks in outputs as they were before the refactor, right or wrong."""
+
 import runpy
 from dataclasses import asdict
 from pathlib import Path

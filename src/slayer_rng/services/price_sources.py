@@ -1,8 +1,8 @@
 """Cached access to the three price APIs."""
 
+import http.client
 import json
 import time
-import urllib.error
 import urllib.request
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -20,8 +20,9 @@ _REQUEST_TIMEOUT_SECONDS = 15
 _USER_AGENT = "slayer-rng/0.1"
 _SALES_WINDOW = timedelta(days=7)
 
-_FETCH_ERRORS = (urllib.error.URLError, json.JSONDecodeError)
-_AUCTION_ERRORS = (urllib.error.URLError, ValueError, TypeError)
+# OSError covers URLError and timeouts; ValueError covers invalid JSON and UTF-8.
+_FETCH_ERRORS = (OSError, http.client.HTTPException, ValueError)
+_AUCTION_ERRORS = (*_FETCH_ERRORS, TypeError)
 
 
 class _PriceCache:

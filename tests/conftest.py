@@ -3,7 +3,7 @@ import json
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -63,9 +63,7 @@ class _DefaultPrices:
         items = {i.skyblock_id.replace(";", "_") for group in _package().ITEM_DATA.values() for i in group}
         if self.source == "skyhelper":
             return {i: _fake_price(i) / 2 for i in items}
-        return {
-            "products": {i: {"quick_status": {"sellPrice": _fake_price(i), "buyPrice": -1.0}} for i in items}
-        }
+        return {"products": {i: {"quick_status": {"sellPrice": _fake_price(i), "buyPrice": -1.0}} for i in items}}
 
 
 class _Response:
@@ -83,7 +81,7 @@ class _Response:
 
 
 def sale(price, days_ago=1, **overrides):
-    end = (datetime.now(timezone.utc) - timedelta(days=days_ago)).isoformat()
+    end = (datetime.now(UTC) - timedelta(days=days_ago)).isoformat()
     return {"bin": True, "end": end, "highestBidAmount": price, "count": 1, **overrides}
 
 
