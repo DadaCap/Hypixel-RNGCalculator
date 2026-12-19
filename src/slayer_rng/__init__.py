@@ -2,7 +2,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 from .data import ITEM_DATA, SlayerItem, SlayerType
 from .prices import PriceBundle, get_prices, price_for
