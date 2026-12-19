@@ -1,4 +1,5 @@
 from .core.models import SlayerItem, SlayerType
+from .core.setup import SlayerSetup
 from .data.items import ITEM_DATA
 from .reports import compare_meter_strategies, format_selection_plan
 from .services.planner import SelectionStep, build_selection_plan
@@ -14,6 +15,7 @@ __all__ = [
     "ITEM_DATA",
     "SlayerItem",
     "SlayerType",
+    "SlayerSetup",
     "PriceBundle",
     "get_prices",
     "price_for",

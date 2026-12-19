@@ -119,7 +119,7 @@ def test_missing_tabulate_is_reported_on_use(slayer, monkeypatch):
     monkeypatch.setitem(sys.modules, "tabulate", None)
     package = importlib.import_module("slayer_rng")
     with pytest.raises(ImportError, match="pip install tabulate"):
-        package.compare_meter_strategies(package.SlayerType.WOLF)
+        package.compare_meter_strategies(package.SlayerSetup(package.SlayerType.WOLF, 5))
     with pytest.raises(ImportError, match="pip install tabulate"):
         package.format_selection_plan([])
 

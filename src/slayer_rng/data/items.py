@@ -1,6 +1,6 @@
 """Selectable drops of each slayer boss, as listed on the wiki for SkyBlock 0.27.3."""
 
-from ..core.models import MIN_METER_TIER, SLAYER_EXP_BY_TIER, SlayerItem, SlayerType
+from ..core.models import SlayerItem, SlayerType
 
 _DYE_REQUIRED_EXP = 25_000_000
 _DYE_CHANCES = {1: 0.00004, 2: 0.0001, 3: 0.0002, 4: 0.0004, 5: 0.001}
@@ -61,7 +61,5 @@ ITEM_DATA: dict[SlayerType, list[SlayerItem]] = {
 
 
 def items_for_tier(slayer: SlayerType, tier: int) -> list[SlayerItem]:
-    """Return the items that can drop on this tier; only tiers III and up fill the meter."""
-    if tier not in SLAYER_EXP_BY_TIER or tier < MIN_METER_TIER:
-        raise ValueError(f"tier must be between {MIN_METER_TIER} and {max(SLAYER_EXP_BY_TIER)}, got {tier}")
+    """Return the items that can drop on this tier."""
     return [item for item in ITEM_DATA[slayer] if item.min_tier <= tier]

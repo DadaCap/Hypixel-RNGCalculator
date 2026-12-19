@@ -1,6 +1,7 @@
 """Snapshots of the calculator's outputs; refresh on purpose with --update-golden."""
 
 import runpy
+import sys
 from dataclasses import asdict
 from pathlib import Path
 
@@ -9,9 +10,20 @@ import pytest
 MAIN = Path(__file__).resolve().parent.parent / "main.py"
 
 SLAYERS = ["SPIDER", "WOLF"]
-EXP_PER_KILL = [100, 500, 550, 1650]
+SETUPS = {
+    "tier3": {"tier": 3},
+    "tier4": {"tier": 4},
+    "tier4-completed5": {"tier": 4, "highest_tier": 5},
+    "tier5": {"tier": 5},
+    "tier5-pity10": {"tier": 5, "pity_level": 10},
+    "tier5-all": {"tier": 5, "pity_level": 7, "fortune_level": 9, "magic_find": 200},
+}
 MULTIPLIERS = [(1.0, 3.0), (2.0, 2.0), (0.0, 3.0), (3.0, 0.0), (1.0, 0.0), (0.0, 0.0)]
 PLAN_BUDGETS = [0, 1_000, 3_277, 500_000, 10_000_000, 200_000_000]
+
+
+def make_setup(slayer, slayer_name, options):
+    return slayer.SlayerSetup(slayer.SlayerType[slayer_name], **options)
 
 
 @pytest.mark.parametrize("slayer_name", SLAYERS)
@@ -20,58 +32,84 @@ def test_item_data(slayer, golden, slayer_name):
     golden(f"items/{slayer_name}", [asdict(i) for i in items])
 
 
+@pytest.mark.parametrize("function", ["always", "to", "from"])
+@pytest.mark.parametrize("name", SETUPS)
 @pytest.mark.parametrize("slayer_name", SLAYERS)
-def test_raw_meter_value(slayer, golden, slayer_name):
-    golden(f"raw/{slayer_name}", slayer.raw_meter_value(slayer.SlayerType[slayer_name]))
-
-
-@pytest.mark.parametrize("function", ["always", "from"])
-@pytest.mark.parametrize("exp_per", EXP_PER_KILL)
-@pytest.mark.parametrize("slayer_name", SLAYERS)
-def test_estimates_by_exp(slayer, golden, slayer_name, exp_per, function):
+def test_estimates_by_setup(slayer, golden, slayer_name, name, function):
     estimate = getattr(slayer, f"estimated_value_if_selected_{function}")
-    golden(f"{function}/{slayer_name}/{exp_per}", estimate(slayer.SlayerType[slayer_name], exp_per))
+    golden(f"{function}/{slayer_name}/{name}", estimate(make_setup(slayer, slayer_name, SETUPS[name])))
 
 
-@pytest.mark.parametrize("tier", [3, 4, 5])
+@pytest.mark.parametrize("name", SETUPS)
 @pytest.mark.parametrize("slayer_name", SLAYERS)
-def test_estimates_selected_to(slayer, golden, slayer_name, tier):
-    result = slayer.estimated_value_if_selected_to(slayer.SlayerType[slayer_name], tier)
-    golden(f"to/{slayer_name}/{tier}", result)
+def test_raw_meter_value(slayer, golden, slayer_name, name):
+    golden(f"raw/{slayer_name}/{name}", slayer.raw_meter_value(make_setup(slayer, slayer_name, SETUPS[name])))
 
 
 @pytest.mark.parametrize("multipliers", MULTIPLIERS)
 @pytest.mark.parametrize("function", ["always", "to", "from"])
 def test_estimates_by_multiplier(slayer, golden, function, multipliers):
     estimate = getattr(slayer, f"estimated_value_if_selected_{function}")
-    result = estimate(slayer.SlayerType.WOLF, 4 if function == "to" else 500, *multipliers)
+    result = estimate(make_setup(slayer, "WOLF", SETUPS["tier4"]), *multipliers)
     golden(f"multiplier/{function}/{multipliers}", result)
 
 
-@pytest.mark.parametrize("exp_per", EXP_PER_KILL)
+@pytest.mark.parametrize("name", SETUPS)
 @pytest.mark.parametrize("slayer_name", SLAYERS)
-def test_comparison_table(slayer, golden, slayer_name, exp_per):
-    table = slayer.compare_meter_strategies(slayer.SlayerType[slayer_name], exp_per)
-    golden(f"compare/{slayer_name}/{exp_per}", table)
+def test_comparison_table(slayer, golden, slayer_name, name):
+    table = slayer.compare_meter_strategies(make_setup(slayer, slayer_name, SETUPS[name]))
+    golden(f"compare/{slayer_name}/{name}", table)
 
 
 @pytest.mark.parametrize("multipliers", MULTIPLIERS)
 def test_comparison_table_multipliers_and_format(slayer, golden, multipliers):
-    table = slayer.compare_meter_strategies(slayer.SlayerType.WOLF, 500, *multipliers, tablefmt="plain")
-    golden(f"compare/plain/{multipliers}", table)
+    setup = make_setup(slayer, "WOLF", SETUPS["tier4"])
+    golden(f"compare/plain/{multipliers}", slayer.compare_meter_strategies(setup, *multipliers, tablefmt="plain"))
 
 
 @pytest.mark.parametrize("budget", PLAN_BUDGETS)
+@pytest.mark.parametrize("name", ["tier4", "tier5"])
 @pytest.mark.parametrize("slayer_name", SLAYERS)
-def test_selection_plan(slayer, golden, slayer_name, budget):
-    plan = slayer.build_selection_plan(slayer.SlayerType[slayer_name], budget)
-    golden(f"plan/{slayer_name}/{budget}", [asdict(step) for step in plan])
-    golden(f"plan-table/{slayer_name}/{budget}", slayer.format_selection_plan(plan))
+def test_selection_plan(slayer, golden, slayer_name, name, budget):
+    plan = slayer.build_selection_plan(make_setup(slayer, slayer_name, SETUPS[name]), budget)
+    golden(f"plan/{slayer_name}/{name}/{budget}", [asdict(step) for step in plan])
+    golden(f"plan-table/{slayer_name}/{name}/{budget}", slayer.format_selection_plan(plan))
 
 
-def test_main_script(slayer, golden, capsys):
+def run_main(monkeypatch, *arguments):
+    monkeypatch.setattr(sys, "argv", ["main.py", *arguments])
     runpy.run_path(str(MAIN), run_name="__main__")
-    golden("main", capsys.readouterr().out)
+
+
+@pytest.mark.parametrize(
+    ("arguments", "slayer_name", "options"),
+    [
+        (["spider", "--tier", "5"], "SPIDER", {"tier": 5}),
+        (
+            "wolf --tier 4 --highest-tier 5 --magic-find 150.5 --pity-level 3 --fortune-level 2".split(),
+            "WOLF",
+            {"tier": 4, "highest_tier": 5, "magic_find": 150.5, "pity_level": 3, "fortune_level": 2},
+        ),
+    ],
+)
+def test_main_script_uses_its_arguments(slayer, monkeypatch, capsys, arguments, slayer_name, options):
+    run_main(monkeypatch, *arguments)
+    expected = slayer.compare_meter_strategies(make_setup(slayer, slayer_name, options))
+    assert capsys.readouterr().out == expected + "\n"
+
+
+@pytest.mark.parametrize(
+    ("arguments", "message"),
+    [
+        (["spider"], "required: --tier"),
+        (["spider", "--tier", "2"], "tier must be one of"),
+        (["spider", "--tier", "5", "--pity-level", "11"], "pity_level must be between 0 and 10"),
+    ],
+)
+def test_main_script_rejects_bad_arguments(slayer, monkeypatch, capsys, arguments, message):
+    with pytest.raises(SystemExit):
+        run_main(monkeypatch, *arguments)
+    assert message in capsys.readouterr().err
 
 
 def test_public_api(slayer, golden):

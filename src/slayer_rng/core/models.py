@@ -2,10 +2,6 @@ import math
 from dataclasses import dataclass, field
 from enum import Enum
 
-HIGHEST_TIER = 5
-SLAYER_EXP_BY_TIER = {1: 5, 2: 25, 3: 100, 4: 500, 5: 1_500}
-MIN_METER_TIER = 3
-
 _REQUIRED_EXP_FACTOR = 500
 
 
@@ -30,12 +26,12 @@ class SlayerItem:
     amount_by_tier: dict[int, int] = field(default_factory=dict)
     fixed_required_exp: int | None = None
 
-    @property
-    def required_exp(self) -> int:
-        """Meter EXP for a guaranteed drop, for a player who has completed every tier."""
+    def required_exp(self, completed_tier: int) -> int:
+        """Meter EXP for a guaranteed drop, given the highest tier the player has completed."""
         if self.fixed_required_exp is not None:
             return self.fixed_required_exp
-        highest_percent = max(self.chance_by_tier.values(), default=self.chance_percent)
+        completed_chances = [chance for tier, chance in self.chance_by_tier.items() if tier <= completed_tier]
+        highest_percent = max(completed_chances, default=self.chance_percent)
         return math.floor(100 * _REQUIRED_EXP_FACTOR / highest_percent)
 
     def base_chance(self, tier: int) -> float:

@@ -1,7 +1,7 @@
 """Text tables for the calculator's results."""
 
-from .core.models import HIGHEST_TIER, SLAYER_EXP_BY_TIER, SlayerType
 from .core.probability import expected_kills, magic_find_chance, selected_survival_curve
+from .core.setup import SlayerSetup
 from .core.strategy import search_activate_point, search_deselect_point
 from .data.items import items_for_tier
 from .services.planner import SelectionStep
@@ -53,32 +53,23 @@ def _best_meter_use(
 
 
 def compare_meter_strategies(
-    slayer: SlayerType,
-    exp_per_kill: float | None = None,
+    setup: SlayerSetup,
     base_multiplier: float = 1.0,
     max_multiplier: float = 3.0,
     tablefmt: str = "grid",
-    *,
-    tier: int = HIGHEST_TIER,
-    magic_find: float = 0,
 ) -> str:
-    """Return a table of coins per EXP (CPE), coins per boss (CPB) and the best meter use.
-
-    ``exp_per_kill`` defaults to the tier's Slayer EXP.
-    """
+    """Return a table of coins per EXP (CPE), coins per boss (CPB) and the best meter use."""
     _require_tabulate("compare_meter_strategies")
 
-    items = items_for_tier(slayer, tier)
-    if exp_per_kill is None:
-        exp_per_kill = SLAYER_EXP_BY_TIER[tier]
     prices = get_prices()
     rows = []
     cpe_by_name = {}
-    for item in items:
-        chance = magic_find_chance(item.base_chance(tier), magic_find)
-        kills, label = _best_meter_use(chance, item.required_exp, exp_per_kill, base_multiplier, max_multiplier)
-        cpe = coins_per_exp(item.amount(tier) * price_for(item, prices), kills, exp_per_kill)
-        rows.append([item.name, f"{cpe:,.2f}", f"{cpe * exp_per_kill:,.2f}", label])
+    for item in items_for_tier(setup.slayer, setup.tier):
+        chance = magic_find_chance(item.base_chance(setup.tier), setup.total_magic_find)
+        required_exp = item.required_exp(setup.completed_tier)
+        kills, label = _best_meter_use(chance, required_exp, setup.exp_per_kill, base_multiplier, max_multiplier)
+        cpe = coins_per_exp(item.amount(setup.tier) * price_for(item, prices), kills, setup.exp_per_kill)
+        rows.append([item.name, f"{cpe:,.2f}", f"{cpe * setup.exp_per_kill:,.2f}", label])
         cpe_by_name[item.name] = cpe
 
     rows.append(["BEST", "", "", f": {max(cpe_by_name, key=cpe_by_name.__getitem__)}"])
