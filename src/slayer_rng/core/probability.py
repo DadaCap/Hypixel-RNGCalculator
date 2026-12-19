@@ -20,6 +20,8 @@ def meter_multiplier(fill: float, base_multiplier: float, max_multiplier: float)
 
 def magic_find_chance(base_chance: float, magic_find: float) -> float:
     """Drop chance of an unselected item, before capping at 100%."""
+    if not magic_find >= 0:
+        raise ValueError(f"magic_find must be 0 or more, got {magic_find}")
     return base_chance * (1 + magic_find / 100)
 
 

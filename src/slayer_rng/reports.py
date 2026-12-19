@@ -69,7 +69,8 @@ def compare_meter_strategies(
     _require_tabulate("compare_meter_strategies")
 
     items = items_for_tier(slayer, tier)
-    exp_per_kill = exp_per_kill or SLAYER_EXP_BY_TIER[tier]
+    if exp_per_kill is None:
+        exp_per_kill = SLAYER_EXP_BY_TIER[tier]
     prices = get_prices()
     rows = []
     cpe_by_name = {}
@@ -80,8 +81,7 @@ def compare_meter_strategies(
         rows.append([item.name, f"{cpe:,.2f}", f"{cpe * exp_per_kill:,.2f}", label])
         cpe_by_name[item.name] = cpe
 
-    if rows:
-        rows.append(["BEST", "", "", f": {max(cpe_by_name, key=cpe_by_name.__getitem__)}"])
+    rows.append(["BEST", "", "", f": {max(cpe_by_name, key=cpe_by_name.__getitem__)}"])
     return tabulate(
         rows,
         headers=["Item", "CPE", "CPB", "Meter"],

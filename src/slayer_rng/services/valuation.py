@@ -35,7 +35,8 @@ def estimated_value_if_selected_always(
     ``exp_per_kill`` defaults to the tier's Slayer EXP.
     """
     items = items_for_tier(slayer, tier)
-    exp_per_kill = exp_per_kill or SLAYER_EXP_BY_TIER[tier]
+    if exp_per_kill is None:
+        exp_per_kill = SLAYER_EXP_BY_TIER[tier]
     prices = get_prices()
     result = {}
     for item in items:
@@ -87,7 +88,8 @@ def estimated_value_if_selected_from(
     ``exp_per_kill`` defaults to the tier's Slayer EXP.
     """
     items = items_for_tier(slayer, tier)
-    exp_per_kill = exp_per_kill or SLAYER_EXP_BY_TIER[tier]
+    if exp_per_kill is None:
+        exp_per_kill = SLAYER_EXP_BY_TIER[tier]
     prices = get_prices()
     result = {}
     for item in items:

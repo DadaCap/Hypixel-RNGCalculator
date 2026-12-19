@@ -112,3 +112,25 @@ def test_plan_follows_value_order(slayer):
     values = slayer.raw_meter_value(spider)
     plan = slayer.build_selection_plan(spider, sum(WIKI_REQUIRED_EXP["SPIDER"].values()))
     assert [step.skyblock_id for step in plan] == sorted(values, key=values.get, reverse=True)
+
+
+@pytest.mark.parametrize("slayer_name", ["SPIDER", "WOLF"])
+def test_tier_and_magic_find_reach_every_calculation(slayer, golden, slayer_name):
+    boss = slayer.SlayerType[slayer_name]
+    options = {"tier": 4, "magic_find": 200}
+    golden(f"tier4/raw/{slayer_name}", slayer.raw_meter_value(boss, tier=4))
+    golden(f"tier4-mf200/always/{slayer_name}", slayer.estimated_value_if_selected_always(boss, **options))
+    golden(f"tier4-mf200/to/{slayer_name}", slayer.estimated_value_if_selected_to(boss, **options))
+    golden(f"tier4-mf200/from/{slayer_name}", slayer.estimated_value_if_selected_from(boss, **options))
+    golden(f"tier4-mf200/compare/{slayer_name}", slayer.compare_meter_strategies(boss, **options))
+
+
+@pytest.mark.parametrize("magic_find", [-1, float("nan")])
+def test_invalid_magic_find_is_rejected(magic_find):
+    with pytest.raises(ValueError, match="magic_find must be 0 or more"):
+        magic_find_chance(0.01, magic_find)
+
+
+def test_zero_exp_per_kill_is_not_replaced_by_the_default(slayer):
+    with pytest.raises(ZeroDivisionError):
+        slayer.compare_meter_strategies(slayer.SlayerType.WOLF, 0)
