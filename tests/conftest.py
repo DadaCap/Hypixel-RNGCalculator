@@ -131,7 +131,7 @@ def _assert_close(expected, actual, where):
             _assert_close(expected[key], actual[key], f"{where}.{key}")
     elif isinstance(expected, list):
         assert len(expected) == len(actual), where
-        for i, pair in enumerate(zip(expected, actual)):
+        for i, pair in enumerate(zip(expected, actual, strict=True)):
             _assert_close(*pair, f"{where}[{i}]")
     elif isinstance(expected, float):
         assert actual == pytest.approx(expected, rel=1e-12, abs=0), where
