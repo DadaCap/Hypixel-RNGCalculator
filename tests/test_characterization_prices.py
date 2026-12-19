@@ -31,7 +31,7 @@ def auction_item(slayer):
 
 
 def bundle(slayer, bazaar=None):
-    return slayer.PriceBundle(skyhelper={"ENCHANTMENT_X_6": 7, "RUNE_X;1": 9}, bazaar=bazaar or {})
+    return slayer.PriceBundle(skyhelper={"ENCHANTMENT_X_6": 7, "RUNE_X_1": 9}, bazaar=bazaar or {})
 
 
 def test_bazaar_item_uses_sell_price(slayer, network):

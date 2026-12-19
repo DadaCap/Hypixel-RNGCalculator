@@ -23,11 +23,6 @@ def _market_id(skyblock_id: str) -> str:
     return skyblock_id.replace(";", "_")
 
 
-def _skyhelper_id(skyblock_id: str) -> str:
-    """SkyHelper keeps the ';' before the level for runes only."""
-    return skyblock_id if skyblock_id.startswith("RUNE_") else _market_id(skyblock_id)
-
-
 def get_prices(cache: bool = True, cache_ttl: float = SKYHELPER_CACHE_TTL_SECONDS, retries: int = 3) -> PriceBundle:
     """Fetch the price tables used by price_for()."""
     return PriceBundle(
@@ -46,4 +41,4 @@ def price_for(item: SlayerItem, prices: PriceBundle) -> float:
         price = fetch_auction_price(item.skyblock_id)
         if price is not None:
             return float(price)
-    return float(prices.skyhelper.get(_skyhelper_id(item.skyblock_id), 0.0))
+    return float(prices.skyhelper.get(_market_id(item.skyblock_id), 0.0))
