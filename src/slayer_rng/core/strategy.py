@@ -3,7 +3,6 @@
 from itertools import accumulate
 from typing import NamedTuple
 
-from .models import SlayerItem
 from .probability import expected_kills, selected_survival_curve
 
 # Ignores floating-point noise, so that ties keep the item selected.
@@ -17,15 +16,13 @@ class SwitchPoint(NamedTuple):
 
 
 def search_deselect_point(
-    item: SlayerItem, exp_per_kill: float, base_multiplier: float, max_multiplier: float
+    chance: float, required_exp: float, exp_per_kill: float, base_multiplier: float, max_multiplier: float
 ) -> SwitchPoint:
     """Find how many kills to keep the item selected before deselecting it."""
-    survival = selected_survival_curve(
-        item.base_chance, item.required_exp, exp_per_kill, base_multiplier, max_multiplier
-    )
+    survival = selected_survival_curve(chance, required_exp, exp_per_kill, base_multiplier, max_multiplier)
     survival_sums = list(accumulate(survival))
     last_kill = len(survival) - 1
-    chance = min(1.0, item.base_chance)
+    chance = min(1.0, chance)
 
     best = SwitchPoint(expected_kills(survival), last_kill, last_kill)
     for selected_kills in range(last_kill):
@@ -43,15 +40,13 @@ def search_deselect_point(
 
 
 def search_activate_point(
-    item: SlayerItem, exp_per_kill: float, base_multiplier: float, max_multiplier: float
+    chance: float, required_exp: float, exp_per_kill: float, base_multiplier: float, max_multiplier: float
 ) -> SwitchPoint:
     """Find how many kills to wait before selecting the item."""
-    survival = selected_survival_curve(
-        item.base_chance, item.required_exp, exp_per_kill, base_multiplier, max_multiplier
-    )
+    survival = selected_survival_curve(chance, required_exp, exp_per_kill, base_multiplier, max_multiplier)
     survival_sums = list(accumulate(survival))
     last_kill = len(survival) - 1
-    chance = min(1.0, item.base_chance)
+    chance = min(1.0, chance)
 
     best = SwitchPoint(expected_kills(survival), 0, last_kill)
     for unselected_kills in range(last_kill):

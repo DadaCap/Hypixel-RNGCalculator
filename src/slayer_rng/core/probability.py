@@ -18,22 +18,31 @@ def meter_multiplier(fill: float, base_multiplier: float, max_multiplier: float)
     return base_multiplier + (max_multiplier - base_multiplier) * fill
 
 
-def selected_drop_chance(fill: float, base_chance: float, base_multiplier: float, max_multiplier: float) -> float:
-    """Chance that the selected item drops on one kill; a full meter guarantees it."""
+def magic_find_chance(base_chance: float, magic_find: float) -> float:
+    """Drop chance of an unselected item, before capping at 100%."""
+    return base_chance * (1 + magic_find / 100)
+
+
+def selected_drop_chance(fill: float, chance: float, base_multiplier: float, max_multiplier: float) -> float:
+    """Chance that the selected item drops on one kill; a full meter guarantees it.
+
+    ``chance`` already includes Magic Find. Unconfirmed: the wiki marks the formula that combines
+    Magic Find with the meter bonus as "Confirm".
+    """
     if fill >= 1.0:
         return 1.0
-    return min(1.0, base_chance * meter_multiplier(fill, base_multiplier, max_multiplier))
+    return min(1.0, chance * meter_multiplier(fill, base_multiplier, max_multiplier))
 
 
 def selected_survival_curve(
-    base_chance: float, required_exp: float, exp_per_kill: float, base_multiplier: float, max_multiplier: float
+    chance: float, required_exp: float, exp_per_kill: float, base_multiplier: float, max_multiplier: float
 ) -> list[float]:
     """Survival curve of an always selected item, ending at its guaranteed kill."""
     survival = [1.0]
     for kill in range(1, guaranteed_kill(required_exp, exp_per_kill) + 1):
         fill = fill_before_kill(kill, exp_per_kill, required_exp)
-        chance = selected_drop_chance(fill, base_chance, base_multiplier, max_multiplier)
-        survival.append(survival[-1] * (1.0 - chance))
+        kill_chance = selected_drop_chance(fill, chance, base_multiplier, max_multiplier)
+        survival.append(survival[-1] * (1.0 - kill_chance))
     return survival
 
 

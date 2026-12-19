@@ -22,12 +22,12 @@ FAILURES = [
 
 @pytest.fixture
 def bazaar_item(slayer):
-    return slayer.SlayerItem("ENCHANTMENT_X;6", "X", 0.1, 100, 1, 1, "bazaar")
+    return slayer.SlayerItem("ENCHANTMENT_X;6", "X", 0.1, 1, "bazaar")
 
 
 @pytest.fixture
 def auction_item(slayer):
-    return slayer.SlayerItem("RUNE_X;1", "X", 0.1, 100, 1, 1, "auction")
+    return slayer.SlayerItem("RUNE_X;1", "X", 0.1, 1, "auction")
 
 
 def bundle(slayer, bazaar=None):

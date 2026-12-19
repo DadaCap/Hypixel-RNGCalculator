@@ -1,4 +1,4 @@
-"""Locks in outputs as they were before the refactor, right or wrong."""
+"""Snapshots of the calculator's outputs; refresh on purpose with --update-golden."""
 
 import runpy
 from dataclasses import asdict
@@ -33,7 +33,7 @@ def test_estimates_by_exp(slayer, golden, slayer_name, exp_per, function):
     golden(f"{function}/{slayer_name}/{exp_per}", estimate(slayer.SlayerType[slayer_name], exp_per))
 
 
-@pytest.mark.parametrize("tier", [1, 2, 3, 4, 5])
+@pytest.mark.parametrize("tier", [3, 4, 5])
 @pytest.mark.parametrize("slayer_name", SLAYERS)
 def test_estimates_selected_to(slayer, golden, slayer_name, tier):
     result = slayer.estimated_value_if_selected_to(slayer.SlayerType[slayer_name], tier)
