@@ -74,7 +74,13 @@ def compare_meter_strategies(
 
     if rows:
         rows.append(["BEST", "", "", f": {max(cpe_by_name, key=cpe_by_name.__getitem__)}"])
-    return tabulate(rows, headers=["Item", "CPE", "CPB", "Meter"], tablefmt=tablefmt)
+    return tabulate(
+        rows,
+        headers=["Item", "CPE", "CPB", "Meter"],
+        tablefmt=tablefmt,
+        disable_numparse=True,
+        colalign=("left", "right", "right", "left"),
+    )
 
 
 def format_selection_plan(plan: list[SelectionStep], tablefmt: str = "grid") -> str:
