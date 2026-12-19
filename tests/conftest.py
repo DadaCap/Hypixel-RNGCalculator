@@ -25,6 +25,7 @@ class FakeNetwork:
 
     def __init__(self):
         self.requests = []
+        self.user_agents = set()
         self.skyhelper = _DefaultPrices("skyhelper")
         self.bazaar = _DefaultPrices("bazaar")
         self.sold = None
@@ -33,6 +34,7 @@ class FakeNetwork:
     def urlopen(self, request, timeout=None):
         url = request if isinstance(request, str) else request.full_url
         self.requests.append(url)
+        self.user_agents.add(None if isinstance(request, str) else request.get_header("User-agent"))
         payload = self._payload(url)
         if isinstance(payload, Exception):
             raise payload

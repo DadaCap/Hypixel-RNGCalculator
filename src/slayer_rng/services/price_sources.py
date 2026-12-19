@@ -16,6 +16,8 @@ _BAZAAR_CACHE_TTL_SECONDS = 60
 _AUCTION_CACHE_TTL_SECONDS = 5 * 60
 
 _REQUEST_TIMEOUT_SECONDS = 15
+# Coflnet blocks urllib's default User-Agent and asks clients to identify themselves.
+_USER_AGENT = "slayer-rng/0.1"
 _SALES_WINDOW = timedelta(days=7)
 
 _FETCH_ERRORS = (urllib.error.URLError, json.JSONDecodeError)
@@ -42,7 +44,8 @@ _bazaar_cache = _PriceCache()
 _auction_cache: dict[str, tuple[float, float]] = {}
 
 
-def _get_json(request: str | urllib.request.Request) -> Any:
+def _get_json(url: str) -> Any:
+    request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
     with urllib.request.urlopen(request, timeout=_REQUEST_TIMEOUT_SECONDS) as response:
         return json.loads(response.read().decode("utf-8"))
 

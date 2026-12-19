@@ -112,3 +112,8 @@ def test_missing_tabulate_is_reported_on_use(slayer, monkeypatch):
         package.compare_meter_strategies(package.SlayerType.WOLF)
     with pytest.raises(ImportError, match="pip install tabulate"):
         package.format_selection_plan([])
+
+
+def test_requests_identify_the_client(slayer, network, auction_item):
+    slayer.price_for(auction_item, slayer.get_prices())
+    assert network.user_agents == {"slayer-rng/0.1"}
