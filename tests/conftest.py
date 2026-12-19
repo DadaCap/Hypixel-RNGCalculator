@@ -6,7 +6,6 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import dotenv
 import pytest
 
 GOLDEN_PATH = Path(__file__).with_name("golden.json")
@@ -103,10 +102,8 @@ def network(monkeypatch):
 
 
 @pytest.fixture
-def slayer(network, monkeypatch):
-    """A freshly imported package (empty caches) that never reads the real .env."""
-    monkeypatch.setattr(dotenv, "load_dotenv", lambda *a, **k: False)
-    monkeypatch.setenv("HYPIXEL_API_KEY", "test-key")
+def slayer(network):
+    """A freshly imported package with empty caches."""
     _forget_package()
     yield importlib.import_module("slayer_rng")
     _forget_package()

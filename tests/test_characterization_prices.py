@@ -34,10 +34,10 @@ def test_bazaar_price_then_skyhelper(slayer, bazaar_item):
     assert slayer.price_for(bazaar_item, bundle(slayer, {"ENCHANTMENT_X_6": 0})) == 7.0
 
 
-def test_bazaar_is_skipped_without_api_key(slayer, network, monkeypatch):
-    monkeypatch.delenv("HYPIXEL_API_KEY")
-    assert slayer.get_prices().bazaar == {}
-    assert network.count("bazaar") == 0
+def test_bazaar_needs_no_api_key(slayer, network, monkeypatch):
+    monkeypatch.delenv("HYPIXEL_API_KEY", raising=False)
+    assert slayer.get_prices().bazaar
+    assert network.count("bazaar") == 1
 
 
 def test_sold_average_filters_and_divides(slayer, network, auction_item):

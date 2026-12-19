@@ -1,7 +1,6 @@
 """Cached access to the three price APIs."""
 
 import json
-import os
 import time
 import urllib.error
 import urllib.request
@@ -73,14 +72,8 @@ def fetch_bazaar_prices(cache: bool = True, cache_ttl: float = _BAZAAR_CACHE_TTL
     if cache and _bazaar_cache.is_fresh(now, cache_ttl):
         return _bazaar_cache.prices or {}
 
-    api_key = os.environ.get("HYPIXEL_API_KEY")
-    if not api_key:
-        return _bazaar_cache.prices or {}
-
     try:
-        products = _get_json(urllib.request.Request(_HYPIXEL_BAZAAR_URL, headers={"API-Key": api_key})).get(
-            "products", {}
-        )
+        products = _get_json(_HYPIXEL_BAZAAR_URL).get("products", {})
     except _FETCH_ERRORS:
         return _bazaar_cache.prices or {}
 

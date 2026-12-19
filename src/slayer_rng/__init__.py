@@ -1,9 +1,3 @@
-from pathlib import Path
-
-from dotenv import load_dotenv
-
-load_dotenv(Path(__file__).resolve().parents[2] / ".env")
-
 from .core.models import SlayerItem, SlayerType
 from .data.items import ITEM_DATA
 from .reports import compare_meter_strategies, format_selection_plan
