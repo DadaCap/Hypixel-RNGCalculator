@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
 
-from .data import SlayerItem
+from .core.models import SlayerItem
 
 _SKYHELPER_PRICES_URL = "https://raw.githubusercontent.com/SkyHelperBot/Prices/main/pricesV2.json"
 _HYPIXEL_BAZAAR_URL = "https://api.hypixel.net/v2/skyblock/bazaar"

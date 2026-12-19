@@ -4,7 +4,8 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
-from .data import ITEM_DATA, SlayerItem, SlayerType
+from .core.models import SlayerItem, SlayerType
+from .data.items import ITEM_DATA
 from .prices import PriceBundle, get_prices, price_for
 from .analysis import (
     compare_meter_strategies,

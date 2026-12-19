@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Tuple
 
-from .data import SlayerItem
+from .models import SlayerItem
 from .probability import expected_kills_from_survival, prefix_sums, survival_curve_selected
 
 

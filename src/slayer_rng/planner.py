@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from typing import List, Optional
 
 from .analysis import raw_meter_value
-from .data import ITEM_DATA, SlayerType
+from .core.models import SlayerType
+from .data.items import ITEM_DATA
 from .tables import require_tabulate, tabulate
 
 
