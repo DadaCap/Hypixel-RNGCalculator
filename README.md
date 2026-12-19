@@ -25,6 +25,8 @@ python main.py experimentation --enchanting-exp 1000000
 Daemon Shard), 0 to 10.
 
 In the table, CPE is coins per meter EXP, and the next column is coins per boss, run, bundle, corpse or game.
+Gain is the part of that second value that comes from the meter, without the drops you would get anyway. BEST is the
+item with the highest gain.
 
 ## Slayer
 

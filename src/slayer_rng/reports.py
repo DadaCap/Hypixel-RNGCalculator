@@ -60,26 +60,29 @@ def compare_meter_strategies(
     """Return a table of coins per EXP (CPE), coins per action, and the best meter use.
 
     The second header is CP plus the first letter of the action, such as CPB for a boss or CPR for a run.
+    Gain is the part of it that the meter adds to the drops you would get without selecting the item; BEST has the most.
     """
     _require_tabulate("compare_meter_strategies")
 
     prices = get_prices()
     rows = []
-    cpe_by_name = {}
+    gain_by_name = {}
     exp = setup.exp_per_action
     for drop in setup.drops():
         kills, label = _best_meter_use(drop, exp, base_multiplier, max_multiplier)
-        cpe = coins_per_exp(drop_value(drop, prices), kills, exp)
-        rows.append([drop.name, f"{cpe:,.2f}", f"{cpe * exp:,.2f}", label])
-        cpe_by_name[drop.name] = cpe
+        value = drop_value(drop, prices)
+        cpe = coins_per_exp(value, kills, exp)
+        gain = cpe * exp - value * min(1.0, drop.chance(1.0))
+        rows.append([drop.name, f"{cpe:,.2f}", f"{cpe * exp:,.2f}", f"{gain:,.2f}", label])
+        gain_by_name[drop.name] = gain
 
-    rows.append(["BEST", "", "", f": {max(cpe_by_name, key=cpe_by_name.__getitem__)}"])
+    rows.append(["BEST", "", "", "", f": {max(gain_by_name, key=gain_by_name.__getitem__)}"])
     return tabulate(
         rows,
-        headers=["Item", "CPE", f"CP{setup.action[0].upper()}", "Meter"],
+        headers=["Item", "CPE", f"CP{setup.action[0].upper()}", "Gain", "Meter"],
         tablefmt=tablefmt,
         disable_numparse=True,
-        colalign=("left", "right", "right", "left"),
+        colalign=("left", "right", "right", "right", "left"),
     )
 
 

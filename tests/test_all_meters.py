@@ -65,6 +65,29 @@ def test_tables_cover_every_drop(slayer, name, header):
     assert slayer.build_selection_plan(setup, 10**6)
 
 
+def test_best_item_is_the_one_the_meter_helps_most(slayer, network):
+    """Hot Potato Book sells for more per run, but mostly from drops that need no meter."""
+    network.sold = []
+    network.skyhelper = {}
+    prices = {"HOT_POTATO_BOOK": 1_000_000, "IMPLOSION_SCROLL": 98_000_000}
+    network.bazaar = {"products": {i: {"quick_status": {"sellPrice": p}} for i, p in prices.items()}}
+    setup = slayer.CatacombsSetup("f7")
+    rows = {
+        cells[0]: cells[1:]
+        for line in slayer.compare_meter_strategies(setup).splitlines()
+        if len(cells := [cell.strip() for cell in line.strip("|").split("|")]) == 5
+    }
+    total, gain = (
+        {name: float(rows[name][i].replace(",", "")) for name in rows if name not in ("Item", "BEST")} for i in (1, 2)
+    )
+    assert max(total, key=total.get) == "Hot Potato Book"
+    assert max(gain, key=gain.get) == "Implosion"
+    assert rows["BEST"][-1] == ": Implosion"
+    value = 50_000_000
+    kills = slayer.estimated_value_if_selected_always(setup)["IMPLOSION_SCROLL"][1]
+    assert gain["Implosion"] == pytest.approx(value / kills - value * find(setup, "Implosion").chance(1), abs=0.01)
+
+
 @pytest.mark.parametrize(
     ("name", "tier", "exp", "expected"),
     [
