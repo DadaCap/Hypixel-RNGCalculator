@@ -3282,6 +3282,7 @@
  ],
  "public_api": [
   "ITEM_DATA",
+  "MAGIC_FIND_BONUSES",
   "PriceBundle",
   "SelectionStep",
   "SlayerItem",

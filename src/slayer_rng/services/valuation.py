@@ -27,7 +27,7 @@ def estimated_value_if_selected_always(
     prices = get_prices()
     result = {}
     for item in items_for_tier(setup.slayer, setup.tier):
-        chance = magic_find_chance(item.base_chance(setup.tier), setup.total_magic_find)
+        chance = magic_find_chance(item.base_chance(setup.tier), setup.final_magic_find)
         required_exp = item.required_exp(setup.completed_tier)
         kills = expected_kills(
             selected_survival_curve(chance, required_exp, setup.exp_per_kill, base_multiplier, max_multiplier)
@@ -44,7 +44,7 @@ def estimated_value_if_selected_to(
     prices = get_prices()
     result = {}
     for item in items_for_tier(setup.slayer, setup.tier):
-        chance = magic_find_chance(item.base_chance(setup.tier), setup.total_magic_find)
+        chance = magic_find_chance(item.base_chance(setup.tier), setup.final_magic_find)
         required_exp = item.required_exp(setup.completed_tier)
         best = search_deselect_point(chance, required_exp, setup.exp_per_kill, base_multiplier, max_multiplier)
         value = item.amount(setup.tier) * price_for(item, prices)
@@ -63,7 +63,7 @@ def estimated_value_if_selected_from(
     prices = get_prices()
     result = {}
     for item in items_for_tier(setup.slayer, setup.tier):
-        chance = magic_find_chance(item.base_chance(setup.tier), setup.total_magic_find)
+        chance = magic_find_chance(item.base_chance(setup.tier), setup.final_magic_find)
         required_exp = item.required_exp(setup.completed_tier)
         kills = search_activate_point(
             chance, required_exp, setup.exp_per_kill, base_multiplier, max_multiplier

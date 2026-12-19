@@ -95,9 +95,28 @@ def test_exp_per_kill_from_tier_and_pity(slayer, tier, pity_level, exp):
     assert make_setup(slayer, tier=tier, pity_level=pity_level).exp_per_kill == exp
 
 
-def test_fortune_shard_adds_half_a_magic_find_per_level(slayer):
-    assert make_setup(slayer).total_magic_find == 0
-    assert make_setup(slayer, magic_find=200, fortune_level=9).total_magic_find == 204.5
+@pytest.mark.parametrize(
+    ("slayer_name", "tier", "bonuses", "magic_find"),
+    [
+        ("SPIDER", 5, {}, 100),
+        ("SPIDER", 5, {"slayer_level": 8}, 108),
+        ("SPIDER", 5, {"slayer_level": 9}, 110),
+        ("SPIDER", 5, {"habanero_tactics": 4}, 104),
+        ("SPIDER", 5, {"wolf_fur_mixin": 1}, 105),
+        ("SPIDER", 5, {"pathfinder": 1}, 120),
+        ("SPIDER", 5, {"shuriken": 1}, 105),
+        ("SPIDER", 3, {"shriveled_bracelet": 1, "arthropod_fortune": 9, "spider_eye_soup": 1}, 110.5),
+        ("WOLF", 4, {"animal_fortune": 10, "animal_accessory": 4, "frogspawn_chowder": 1}, 110),
+        ("WOLF", 5, {"arcane_fortune": 1, "spellweavers_soup": 1}, 101.5),
+    ],
+)
+def test_final_magic_find(slayer, slayer_name, tier, bonuses, magic_find):
+    setup = make_setup(slayer, slayer_name, tier, base_magic_find=100, magic_find_bonuses=bonuses)
+    assert setup.final_magic_find == magic_find
+
+
+def test_final_magic_find_is_capped(slayer):
+    assert make_setup(slayer, base_magic_find=495, magic_find_bonuses={"pathfinder": 1}).final_magic_find == 500
 
 
 @pytest.mark.parametrize(("tier", "highest_tier", "exp"), [(4, None, 500_000), (4, 5, 250_000), (5, None, 250_000)])
@@ -106,7 +125,9 @@ def test_paragon_required_exp_depends_on_completed_tier(slayer, tier, highest_ti
     assert find(slayer, "WOLF", "SHARD_PARAGON").required_exp(setup.completed_tier) == exp
 
 
-@pytest.mark.parametrize("bonus", [{"magic_find": 200}, {"pity_level": 10}, {"fortune_level": 10}])
+@pytest.mark.parametrize(
+    "bonus", [{"base_magic_find": 200}, {"pity_level": 10}, {"magic_find_bonuses": {"slayer_level": 9}}]
+)
 def test_every_bonus_speeds_up_every_drop(slayer, bonus):
     base = slayer.estimated_value_if_selected_always(make_setup(slayer))
     boosted = slayer.estimated_value_if_selected_always(make_setup(slayer, **bonus))
@@ -126,11 +147,16 @@ def test_items_above_the_tier_are_left_out(slayer):
     [
         {"tier": 2},
         {"tier": 6},
-        {"magic_find": -1},
-        {"magic_find": float("nan")},
+        {"base_magic_find": -1},
+        {"base_magic_find": float("nan")},
+        {"base_magic_find": 501},
         {"pity_level": -1},
         {"pity_level": 11},
-        {"fortune_level": 11},
+        {"magic_find_bonuses": {"animal_fortune": 11}},
+        {"magic_find_bonuses": {"habanero_tactics": 3}},
+        {"magic_find_bonuses": {"shriveled_bracelet": 1}},
+        {"tier": 4, "magic_find_bonuses": {"arcane_fortune": 1}},
+        {"magic_find_bonuses": {"unknown": 1}},
         {"tier": 4, "highest_tier": 3},
         {"highest_tier": 6},
     ],

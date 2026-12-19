@@ -65,7 +65,7 @@ def compare_meter_strategies(
     rows = []
     cpe_by_name = {}
     for item in items_for_tier(setup.slayer, setup.tier):
-        chance = magic_find_chance(item.base_chance(setup.tier), setup.total_magic_find)
+        chance = magic_find_chance(item.base_chance(setup.tier), setup.final_magic_find)
         required_exp = item.required_exp(setup.completed_tier)
         kills, label = _best_meter_use(chance, required_exp, setup.exp_per_kill, base_multiplier, max_multiplier)
         cpe = coins_per_exp(item.amount(setup.tier) * price_for(item, prices), kills, setup.exp_per_kill)
