@@ -112,5 +112,58 @@ def test_main_script_rejects_bad_arguments(slayer, monkeypatch, capsys, argument
     assert message in capsys.readouterr().err
 
 
+def answer_prompts(monkeypatch, *answers):
+    """Answer each prompt in turn; like a closed terminal, raise EOFError when none are left."""
+    remaining = list(answers)
+    questions = []
+
+    def fake_input(question):
+        questions.append(question)
+        if not remaining:
+            raise EOFError
+        return remaining.pop(0)
+
+    monkeypatch.setattr("builtins.input", fake_input)
+    return questions
+
+
+@pytest.mark.parametrize(
+    ("answers", "slayer_name", "options"),
+    [
+        (["spider", "5", "", "", "", ""], "SPIDER", {"tier": 5}),
+        (
+            [" Wolf ", "4", "150.5", "3", "2", "5"],
+            "WOLF",
+            {"tier": 4, "highest_tier": 5, "magic_find": 150.5, "pity_level": 3, "fortune_level": 2},
+        ),
+        (
+            ["zombie", "wolf", "", "2", "4", "-1", "abc", "10", "11", "1", "1.5", "2", "3", ""],
+            "WOLF",
+            {"tier": 4, "magic_find": 10, "pity_level": 1, "fortune_level": 2},
+        ),
+    ],
+    ids=["defaults", "everything", "asks-again-after-bad-answers"],
+)
+def test_main_script_prompts_without_arguments(slayer, monkeypatch, capsys, answers, slayer_name, options):
+    questions = answer_prompts(monkeypatch, *answers)
+    run_main(monkeypatch)
+    assert len(questions) == len(answers)
+    assert len(set(questions)) == 6
+    expected = slayer.compare_meter_strategies(make_setup(slayer, slayer_name, options))
+    assert capsys.readouterr().out.endswith(expected + "\n")
+
+
+def test_main_script_does_not_prompt_with_arguments(slayer, monkeypatch):
+    questions = answer_prompts(monkeypatch)
+    run_main(monkeypatch, "spider", "--tier", "5")
+    assert questions == []
+
+
+def test_main_script_stops_cleanly_when_prompts_are_cancelled(slayer, monkeypatch):
+    answer_prompts(monkeypatch, "spider")
+    with pytest.raises(SystemExit, match="Cancelled"):
+        run_main(monkeypatch)
+
+
 def test_public_api(slayer, golden):
     golden("public_api", sorted(slayer.__all__))
