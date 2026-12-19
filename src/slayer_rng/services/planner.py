@@ -3,10 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Optional
 
-from .analysis import raw_meter_value
-from .core.models import SlayerType
-from .data.items import ITEM_DATA
-from .tables import require_tabulate, tabulate
+from .valuation import raw_meter_value
+from ..core.models import SlayerType
+from ..data.items import ITEM_DATA
 
 
 @dataclass(frozen=True)
@@ -57,19 +56,3 @@ def build_selection_plan(sType: SlayerType, total_meter_exp: float) -> List[Sele
         ))
 
     return plan
-
-
-def format_selection_plan(plan: List[SelectionStep], tablefmt: str = "grid") -> str:
-    require_tabulate("format_selection_plan")
-
-    rows = [
-        [
-            i + 1,
-            step.name,
-            step.pool or "-",
-            f"{step.start_exp:,.0f} - {step.end_exp:,.0f}",
-            "Guaranteed" if step.guaranteed else "Best use of leftover EXP",
-        ]
-        for i, step in enumerate(plan)
-    ]
-    return tabulate(rows, headers=["Step", "Select", "Pool", "Meter EXP Range", "Outcome"], tablefmt=tablefmt)
