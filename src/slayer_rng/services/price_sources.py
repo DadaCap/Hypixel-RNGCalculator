@@ -1,12 +1,12 @@
-from __future__ import annotations
+"""Cached access to the three price APIs."""
 
 import json
 import os
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional, Tuple, Union
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 _SKYHELPER_PRICES_URL = "https://raw.githubusercontent.com/SkyHelperBot/Prices/main/pricesV2.json"
 _HYPIXEL_BAZAAR_URL = "https://api.hypixel.net/v2/skyblock/bazaar"
@@ -27,30 +27,30 @@ class _PriceCache:
     """Last successful price table of one source."""
 
     def __init__(self) -> None:
-        self.prices: Optional[Dict[str, float]] = None
+        self.prices: dict[str, float] | None = None
         self.fetched_at = 0.0
 
     def is_fresh(self, now: float, ttl: float) -> bool:
         return self.prices is not None and now - self.fetched_at < ttl
 
-    def store(self, prices: Dict[str, float], now: float) -> None:
+    def store(self, prices: dict[str, float], now: float) -> None:
         self.prices = prices
         self.fetched_at = now
 
 
 _skyhelper_cache = _PriceCache()
 _bazaar_cache = _PriceCache()
-_auction_cache: Dict[str, Tuple[float, float]] = {}
+_auction_cache: dict[str, tuple[float, float]] = {}
 
 
-def _get_json(request: Union[str, urllib.request.Request]) -> Any:
+def _get_json(request: str | urllib.request.Request) -> Any:
     with urllib.request.urlopen(request, timeout=_REQUEST_TIMEOUT_SECONDS) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
 def fetch_skyhelper_prices(
     cache: bool = True, cache_ttl: float = SKYHELPER_CACHE_TTL_SECONDS, retries: int = 3
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """Return SkyHelper prices, or the last known ones when the source is down."""
     now = time.time()
     if cache and _skyhelper_cache.is_fresh(now, cache_ttl):
@@ -67,7 +67,7 @@ def fetch_skyhelper_prices(
     return _skyhelper_cache.prices or {}
 
 
-def fetch_bazaar_prices(cache: bool = True, cache_ttl: float = _BAZAAR_CACHE_TTL_SECONDS) -> Dict[str, float]:
+def fetch_bazaar_prices(cache: bool = True, cache_ttl: float = _BAZAAR_CACHE_TTL_SECONDS) -> dict[str, float]:
     """Return official instant-sell prices, or the last known ones when the source is down."""
     now = time.time()
     if cache and _bazaar_cache.is_fresh(now, cache_ttl):
@@ -78,7 +78,9 @@ def fetch_bazaar_prices(cache: bool = True, cache_ttl: float = _BAZAAR_CACHE_TTL
         return _bazaar_cache.prices or {}
 
     try:
-        products = _get_json(urllib.request.Request(_HYPIXEL_BAZAAR_URL, headers={"API-Key": api_key})).get("products", {})
+        products = _get_json(urllib.request.Request(_HYPIXEL_BAZAAR_URL, headers={"API-Key": api_key})).get(
+            "products", {}
+        )
     except _FETCH_ERRORS:
         return _bazaar_cache.prices or {}
 
@@ -93,7 +95,7 @@ def fetch_bazaar_prices(cache: bool = True, cache_ttl: float = _BAZAAR_CACHE_TTL
 
 def fetch_auction_price(
     skyblock_id: str, cache: bool = True, cache_ttl: float = _AUCTION_CACHE_TTL_SECONDS
-) -> Optional[float]:
+) -> float | None:
     """Return the mean recent BIN sale price, else the lowest active BIN, else None."""
     now = time.time()
     if cache and skyblock_id in _auction_cache:
@@ -110,11 +112,11 @@ def fetch_auction_price(
     return price
 
 
-def _mean_recent_sale_price(tag: str) -> Optional[float]:
+def _mean_recent_sale_price(tag: str) -> float | None:
     try:
         auctions = _get_json(f"{_COFLNET_AUCTIONS_URL}/{tag}/sold?pageSize=1000")
-        cutoff = datetime.now(timezone.utc) - _SALES_WINDOW
-        unit_prices: List[float] = []
+        cutoff = datetime.now(UTC) - _SALES_WINDOW
+        unit_prices: list[float] = []
         for auction in auctions:
             if not auction.get("bin") or _ended_before(auction.get("end"), cutoff):
                 continue
@@ -127,20 +129,20 @@ def _mean_recent_sale_price(tag: str) -> Optional[float]:
     return sum(unit_prices) / len(unit_prices) if unit_prices else None
 
 
-def _ended_before(end: Optional[str], cutoff: datetime) -> bool:
+def _ended_before(end: str | None, cutoff: datetime) -> bool:
     """Auctions with a missing or unreadable end date count as recent."""
     if not end:
         return False
     try:
-        ended_at = datetime.fromisoformat(end.replace("Z", "+00:00"))
+        ended_at = datetime.fromisoformat(end)
     except ValueError:
         return False
     if ended_at.tzinfo is None:
-        ended_at = ended_at.replace(tzinfo=timezone.utc)
+        ended_at = ended_at.replace(tzinfo=UTC)
     return ended_at < cutoff
 
 
-def _lowest_active_bin(tag: str) -> Optional[float]:
+def _lowest_active_bin(tag: str) -> float | None:
     try:
         auctions = _get_json(f"{_COFLNET_AUCTIONS_URL}/{tag}/active/bin")
         unit_prices = [

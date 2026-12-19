@@ -1,7 +1,6 @@
-from __future__ import annotations
+"""Best available price of an item."""
 
 from dataclasses import dataclass
-from typing import Dict
 
 from ..core.models import SlayerItem
 from .price_sources import (
@@ -14,8 +13,10 @@ from .price_sources import (
 
 @dataclass
 class PriceBundle:
-    skyhelper: Dict[str, float]
-    bazaar: Dict[str, float]
+    """Price tables keyed by market id."""
+
+    skyhelper: dict[str, float]
+    bazaar: dict[str, float]
 
 
 def _market_id(skyblock_id: str) -> str:
@@ -23,6 +24,7 @@ def _market_id(skyblock_id: str) -> str:
 
 
 def get_prices(cache: bool = True, cache_ttl: float = SKYHELPER_CACHE_TTL_SECONDS, retries: int = 3) -> PriceBundle:
+    """Fetch the price tables used by price_for()."""
     return PriceBundle(
         skyhelper=fetch_skyhelper_prices(cache=cache, cache_ttl=cache_ttl, retries=retries),
         bazaar=fetch_bazaar_prices(cache=cache),
@@ -30,6 +32,7 @@ def get_prices(cache: bool = True, cache_ttl: float = SKYHELPER_CACHE_TTL_SECOND
 
 
 def price_for(item: SlayerItem, prices: PriceBundle) -> float:
+    """Return the unit price from the item's market, then SkyHelper, then 0."""
     if item.market_type == "bazaar":
         price = prices.bazaar.get(_market_id(item.skyblock_id))
         if price:

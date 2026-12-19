@@ -1,58 +1,72 @@
-from __future__ import annotations
+"""Search for the kill at which selecting or deselecting an item gives the fastest first drop."""
 
-from typing import Tuple
+from itertools import accumulate
+from typing import NamedTuple
 
 from .models import SlayerItem
-from .probability import expected_kills_from_survival, prefix_sums, survival_curve_selected
+from .probability import expected_kills, selected_survival_curve
+
+# Ignores floating-point noise, so that ties keep the item selected.
+_MIN_IMPROVEMENT = 1.0 - 1e-9
+
+
+class SwitchPoint(NamedTuple):
+    expected_kills: float
+    switch_kill: int
+    guaranteed_kill: int
 
 
 def search_deselect_point(
-    item: SlayerItem, exp_per: int, base_multiplier: float, max_multiplier: float
-) -> Tuple[float, int, int]:
-    S_sel, K = survival_curve_selected(item.base_chance, item.required_exp, exp_per, base_multiplier, max_multiplier)
-    PS = prefix_sums(S_sel)
-    q = min(1.0, item.base_chance)
+    item: SlayerItem, exp_per_kill: float, base_multiplier: float, max_multiplier: float
+) -> SwitchPoint:
+    """Find how many kills to keep the item selected before deselecting it."""
+    survival = selected_survival_curve(
+        item.base_chance, item.required_exp, exp_per_kill, base_multiplier, max_multiplier
+    )
+    survival_sums = list(accumulate(survival))
+    last_kill = len(survival) - 1
+    chance = min(1.0, item.base_chance)
 
-    best_m = K
-    best_expected_kills = expected_kills_from_survival(S_sel)
-
-    for m in range(0, K):
-        M = K - 1 - m
-        if M <= 0:
+    best = SwitchPoint(expected_kills(survival), last_kill, last_kill)
+    for selected_kills in range(last_kill):
+        unselected_kills = last_kill - 1 - selected_kills
+        if unselected_kills <= 0:
             tail = 0.0
-        elif q <= 0:
-            tail = float(M)
+        elif chance <= 0:
+            tail = float(unselected_kills)
         else:
-            tail = S_sel[m] * (1.0 - q) * (1.0 - (1.0 - q) ** M) / q
-        expected_kills = PS[m] + tail
-        if expected_kills < best_expected_kills * (1.0 - 1e-9):
-            best_expected_kills = expected_kills
-            best_m = m
-
-    return best_expected_kills, best_m, K
+            tail = survival[selected_kills] * (1.0 - chance) * (1.0 - (1.0 - chance) ** unselected_kills) / chance
+        kills = survival_sums[selected_kills] + tail
+        if kills < best.expected_kills * _MIN_IMPROVEMENT:
+            best = SwitchPoint(kills, selected_kills, last_kill)
+    return best
 
 
 def search_activate_point(
-    item: SlayerItem, exp_per: int, base_multiplier: float, max_multiplier: float
-) -> Tuple[float, int, int]:
-    S_sel, K = survival_curve_selected(item.base_chance, item.required_exp, exp_per, base_multiplier, max_multiplier)
-    PS = prefix_sums(S_sel)
-    q = min(1.0, item.base_chance)
+    item: SlayerItem, exp_per_kill: float, base_multiplier: float, max_multiplier: float
+) -> SwitchPoint:
+    """Find how many kills to wait before selecting the item."""
+    survival = selected_survival_curve(
+        item.base_chance, item.required_exp, exp_per_kill, base_multiplier, max_multiplier
+    )
+    survival_sums = list(accumulate(survival))
+    last_kill = len(survival) - 1
+    chance = min(1.0, item.base_chance)
 
-    best_j = 0
-    best_expected_kills = expected_kills_from_survival(S_sel)
-
-    for j in range(0, K):
-        if S_sel[j] <= 0:
+    best = SwitchPoint(expected_kills(survival), 0, last_kill)
+    for unselected_kills in range(last_kill):
+        if survival[unselected_kills] <= 0:
             continue
-        if q <= 0:
-            unselected_part = float(j)
+        if chance <= 0:
+            unselected_part = float(unselected_kills)
         else:
-            unselected_part = (1.0 - (1.0 - q) ** (j + 1)) / q
-        selected_part = ((1.0 - q) ** j) / S_sel[j] * (PS[K - 1] - PS[j])
-        expected_kills = unselected_part + selected_part
-        if expected_kills < best_expected_kills * (1.0 - 1e-9):
-            best_expected_kills = expected_kills
-            best_j = j
-
-    return best_expected_kills, best_j, K
+            unselected_part = (1.0 - (1.0 - chance) ** (unselected_kills + 1)) / chance
+        selected_part = (
+            (1.0 - chance) ** unselected_kills
+            / survival[unselected_kills]
+            * (survival_sums[last_kill - 1] - survival_sums[unselected_kills])
+        )
+        kills = unselected_part + selected_part
+        if kills < best.expected_kills * _MIN_IMPROVEMENT:
+            best = SwitchPoint(kills, unselected_kills, last_kill)
+    return best

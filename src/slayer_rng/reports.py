@@ -1,102 +1,94 @@
-from __future__ import annotations
+"""Text tables for the calculator's results."""
 
-from typing import List
-
-from .core.models import SlayerType
-from .core.probability import expected_kills_from_survival, survival_curve_selected
+from .core.models import SlayerItem, SlayerType
+from .core.probability import expected_kills, selected_survival_curve
 from .core.strategy import search_activate_point, search_deselect_point
 from .data.items import ITEM_DATA
 from .services.planner import SelectionStep
 from .services.prices import get_prices, price_for
+from .services.valuation import coins_per_exp
 
 try:
     from tabulate import tabulate
-except ImportError as _exc:
+except ImportError:
     tabulate = None  # type: ignore[assignment]
-    TABULATE_IMPORT_ERROR = _exc
-else:
-    TABULATE_IMPORT_ERROR = None
-
-
-def require_tabulate(caller_name: str) -> None:
-    if tabulate is None:
-        raise ImportError(
-            f"{caller_name}() requires the 'tabulate' package. "
-            "Install it with: pip install tabulate"
-        ) from TABULATE_IMPORT_ERROR
-
 
 _EPSILON = 1e-9
 
 
+def _require_tabulate(caller_name: str) -> None:
+    if tabulate is None:
+        raise ImportError(f"{caller_name}() requires the 'tabulate' package. Install it with: pip install tabulate")
+
+
+def _best_meter_use(
+    item: SlayerItem, exp_per_kill: float, base_multiplier: float, max_multiplier: float
+) -> tuple[float, str]:
+    """Return (expected kills, label) for the fastest way to use the meter."""
+    always_kills = expected_kills(
+        selected_survival_curve(item.base_chance, item.required_exp, exp_per_kill, base_multiplier, max_multiplier)
+    )
+    deselect = search_deselect_point(item, exp_per_kill, base_multiplier, max_multiplier)
+    activate = search_activate_point(item, exp_per_kill, base_multiplier, max_multiplier)
+
+    if deselect.expected_kills <= min(activate.expected_kills, always_kills) + _EPSILON:
+        if deselect.switch_kill == deselect.guaranteed_kill:
+            label = "Always"
+        elif deselect.switch_kill == 0:
+            label = "Never"
+        else:
+            label = f"Up to {deselect.switch_kill * exp_per_kill:,.0f} Exp"
+        return deselect.expected_kills, label
+
+    if activate.expected_kills <= always_kills + _EPSILON:
+        if activate.switch_kill == 0:
+            label = "Always"
+        elif activate.switch_kill == activate.guaranteed_kill - 1:
+            label = "Never"
+        else:
+            label = f"From {activate.switch_kill * exp_per_kill:,.0f} Exp"
+        return activate.expected_kills, label
+
+    return always_kills, "Always"
+
+
 def compare_meter_strategies(
-    sType: SlayerType,
-    exp_per: int = 500,
+    slayer: SlayerType,
+    exp_per_kill: float = 500,
     base_multiplier: float = 1.0,
     max_multiplier: float = 3.0,
     tablefmt: str = "grid",
 ) -> str:
-    require_tabulate("compare_meter_strategies")
+    """Return a table of coins per EXP (CPE), coins per boss (CPB) and the best meter use."""
+    _require_tabulate("compare_meter_strategies")
 
     prices = get_prices()
-    rows: List[List[str]] = []
-    cpe_values: List[float] = []
-
-    for item in ITEM_DATA[sType]:
-        price = price_for(item, prices)
-
-        E_always = expected_kills_from_survival(
-            survival_curve_selected(item.base_chance, item.required_exp, exp_per, base_multiplier, max_multiplier)[0]
-        )
-        E_to, best_m, K = search_deselect_point(item, exp_per, base_multiplier, max_multiplier)
-        E_from, best_j, _K2 = search_activate_point(item, exp_per, base_multiplier, max_multiplier)
-
-        if E_to <= E_from + _EPSILON and E_to <= E_always + _EPSILON:
-            best_expected_kills = E_to
-            if best_m >= K - _EPSILON:
-                meter_label = "Always"
-            elif best_m <= _EPSILON:
-                meter_label = "Never"
-            else:
-                meter_label = f"Up to {best_m * exp_per:,.0f} Exp"
-        elif E_from <= E_always + _EPSILON:
-            best_expected_kills = E_from
-            if best_j <= _EPSILON:
-                meter_label = "Always"
-            elif best_j >= K - 1 - _EPSILON:
-                meter_label = "Never"
-            else:
-                meter_label = f"From {best_j * exp_per:,.0f} Exp"
-        else:
-            best_expected_kills = E_always
-            meter_label = "Always"
-
-        expected_exp = best_expected_kills * exp_per
-        cpe = (item.amount * price) / expected_exp if expected_exp > 0 else 0.0
-        cpb = cpe * exp_per
-
-        rows.append([item.name, f"{cpe:,.2f}", f"{cpb:,.2f}", meter_label])
-        cpe_values.append(cpe)
+    items = ITEM_DATA[slayer]
+    rows = []
+    cpe_by_name = {}
+    for item in items:
+        kills, label = _best_meter_use(item, exp_per_kill, base_multiplier, max_multiplier)
+        cpe = coins_per_exp(item.amount * price_for(item, prices), kills, exp_per_kill)
+        rows.append([item.name, f"{cpe:,.2f}", f"{cpe * exp_per_kill:,.2f}", label])
+        cpe_by_name[item.name] = cpe
 
     if rows:
-        best_idx = max(range(len(rows)), key=lambda i: cpe_values[i])
-        best_name = ITEM_DATA[sType][best_idx].name
-        rows.append(["BEST", "", "", f": {best_name}"])
-
+        rows.append(["BEST", "", "", f": {max(cpe_by_name, key=cpe_by_name.__getitem__)}"])
     return tabulate(rows, headers=["Item", "CPE", "CPB", "Meter"], tablefmt=tablefmt)
 
 
-def format_selection_plan(plan: List[SelectionStep], tablefmt: str = "grid") -> str:
-    require_tabulate("format_selection_plan")
+def format_selection_plan(plan: list[SelectionStep], tablefmt: str = "grid") -> str:
+    """Return the selection plan as a table."""
+    _require_tabulate("format_selection_plan")
 
     rows = [
         [
-            i + 1,
+            number,
             step.name,
             step.pool or "-",
             f"{step.start_exp:,.0f} - {step.end_exp:,.0f}",
             "Guaranteed" if step.guaranteed else "Best use of leftover EXP",
         ]
-        for i, step in enumerate(plan)
+        for number, step in enumerate(plan, start=1)
     ]
     return tabulate(rows, headers=["Step", "Select", "Pool", "Meter EXP Range", "Outcome"], tablefmt=tablefmt)
