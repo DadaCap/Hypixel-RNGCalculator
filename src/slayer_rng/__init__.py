@@ -6,7 +6,7 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 from .core.models import SlayerItem, SlayerType
 from .data.items import ITEM_DATA
-from .prices import PriceBundle, get_prices, price_for
+from .services.prices import PriceBundle, get_prices, price_for
 from .analysis import (
     compare_meter_strategies,
     estimated_value_if_selected_always,

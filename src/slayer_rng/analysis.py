@@ -6,7 +6,7 @@ from .core.models import SlayerType
 from .core.probability import expected_kills_from_survival, survival_curve_selected
 from .core.strategy import search_activate_point, search_deselect_point
 from .data.items import ITEM_DATA
-from .prices import get_prices, price_for
+from .services.prices import get_prices, price_for
 from .tables import require_tabulate, tabulate
 
 _EPSILON = 1e-9
