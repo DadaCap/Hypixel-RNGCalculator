@@ -1,9 +1,8 @@
 """Text tables for the calculator's results."""
 
 from .core.models import MeterDrop
-from .core.probability import expected_kills, selected_survival_curve
 from .core.setup import MeterSetup
-from .core.strategy import search_activate_point, search_deselect_point
+from .core.strategy import MeterUse, best_meter_use
 from .services.planner import SelectionStep
 from .services.prices import get_prices
 from .services.valuation import coins_per_exp, drop_value
@@ -21,34 +20,13 @@ def _require_tabulate(caller_name: str) -> None:
         raise ImportError(f"{caller_name}() requires the 'tabulate' package. Install it with: pip install tabulate")
 
 
-def _best_meter_use(
-    drop: MeterDrop, exp_per_kill: float, base_multiplier: float, max_multiplier: float
-) -> tuple[float, str]:
-    """Return (expected kills, label) for the fastest way to use the meter."""
-    curve_inputs = (drop.chance, drop.required_exp, exp_per_kill, base_multiplier, max_multiplier)
-    always_kills = expected_kills(selected_survival_curve(*curve_inputs))
-    deselect = search_deselect_point(*curve_inputs)
-    activate = search_activate_point(*curve_inputs)
-
-    if deselect.expected_kills <= min(activate.expected_kills, always_kills) + _EPSILON:
-        if deselect.switch_kill == deselect.guaranteed_kill:
-            label = "Always"
-        elif deselect.switch_kill == 0:
-            label = "Never"
-        else:
-            label = f"Up to {deselect.switch_kill * exp_per_kill:,.0f} Exp"
-        return deselect.expected_kills, label
-
-    if activate.expected_kills <= always_kills + _EPSILON:
-        if activate.switch_kill == 0:
-            label = "Always"
-        elif activate.switch_kill == activate.guaranteed_kill - 1:
-            label = "Never"
-        else:
-            label = f"From {activate.switch_kill * exp_per_kill:,.0f} Exp"
-        return activate.expected_kills, label
-
-    return always_kills, "Always"
+def _label(use: MeterUse, drop: MeterDrop, exp_per_kill: float) -> str:
+    if use.deselect_exp == drop.required_exp:
+        return "Always"
+    again = "when full" if use.reselect_exp == drop.required_exp else f"from {use.reselect_exp:,.0f} Exp"
+    if use.deselect_exp <= exp_per_kill:
+        return again.capitalize()
+    return f"Up to {use.deselect_exp:,.0f} Exp, then {again}"
 
 
 def compare_meter_strategies(
@@ -69,11 +47,11 @@ def compare_meter_strategies(
     gain_by_name = {}
     exp = setup.exp_per_action
     for drop in setup.drops():
-        kills, label = _best_meter_use(drop, exp, base_multiplier, max_multiplier)
+        use = best_meter_use(drop.chance, drop.required_exp, exp, base_multiplier, max_multiplier)
         value = drop_value(drop, prices)
-        cpe = coins_per_exp(value, kills, exp)
+        cpe = coins_per_exp(value, use.kills_per_drop, exp)
         gain = cpe * exp - value * min(1.0, drop.chance(1.0))
-        rows.append([drop.name, f"{cpe:,.2f}", f"{cpe * exp:,.2f}", f"{gain:,.2f}", label])
+        rows.append([drop.name, f"{cpe:,.2f}", f"{cpe * exp:,.2f}", f"{gain:,.2f}", _label(use, drop, exp)])
         gain_by_name[drop.name] = gain
 
     rows.append(["BEST", "", "", "", f": {max(gain_by_name, key=gain_by_name.__getitem__)}"])

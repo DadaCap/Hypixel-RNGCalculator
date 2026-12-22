@@ -28,6 +28,15 @@ In the table, CPE is coins per meter EXP, and the next column is coins per boss,
 Gain is the part of that second value that comes from the meter, without the drops you would get anyway. BEST is the
 item with the highest gain.
 
+All values are averages over many drops. The Meter column says when to select the item:
+
+- **Always:** keep it selected.
+- **Up to X Exp, then when full:** deselect it when the stored EXP reaches X, and select it again when the meter is full.
+- **When full:** only select it when the meter is full.
+
+Deselecting can be better because a drop of the selected item resets the meter, while a drop of an item that is not
+selected does not touch it. For a rare item, that loss outweighs the better chance from about half of the meter.
+
 ## Slayer
 
 Meters: `zombie`, `spider`, `wolf`, `enderman`, `blaze`, `vampire`.
@@ -119,7 +128,14 @@ December 2026). The wiki itself is unsure about these points:
 - some required Dungeon Scores;
 - the Blaze meter: its menu on the wiki predates 0.27.3, so every drop of the boss is listed;
 - Superpairs odds, taken here as the chance per game;
-- Dead Man's Chestplate from Vanguard corpses, left out because its weight is unknown.
+- Dead Man's Chestplate from Vanguard corpses, left out because its weight is unknown;
+- the EXP that the Precious Pearl needs: 50,000 in the menu, which is used here, but 35,000 in a table.
+
+The meter applies to every roll of a Crystal Nucleus Bundle, not only to the first one: a Hypixel admin
+[confirmed it](https://hypixelskyblock.minecraft.wiki/w/RNG_Meters#Trivia). When one action gives several copies of an
+item, only one is counted, which slightly undervalues common Nucleus and corpse items.
+
+The meter is assumed to store EXP while no item is selected, and to keep it when you change the selection.
 
 Wolf leaves out ten tier V drops. Items without a market price, such as Gemstone Crystals, count as 0 coins.
 

@@ -84,7 +84,7 @@ def test_best_item_is_the_one_the_meter_helps_most(slayer, network):
     assert max(gain, key=gain.get) == "Implosion"
     assert rows["BEST"][-1] == ": Implosion"
     value = 50_000_000
-    kills = slayer.estimated_value_if_selected_always(setup)["IMPLOSION_SCROLL"][1]
+    kills = slayer.estimated_value_if_selected_to(setup)["IMPLOSION_SCROLL"][1]
     assert gain["Implosion"] == pytest.approx(value / kills - value * find(setup, "Implosion").chance(1), abs=0.01)
 
 

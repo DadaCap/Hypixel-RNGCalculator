@@ -10,7 +10,6 @@ from .services.planner import SelectionStep, build_selection_plan
 from .services.prices import PriceBundle, get_prices, price_for
 from .services.valuation import (
     estimated_value_if_selected_always,
-    estimated_value_if_selected_from,
     estimated_value_if_selected_to,
     raw_meter_value,
 )
@@ -33,7 +32,6 @@ __all__ = [
     "raw_meter_value",
     "estimated_value_if_selected_always",
     "estimated_value_if_selected_to",
-    "estimated_value_if_selected_from",
     "compare_meter_strategies",
     "SelectionStep",
     "build_selection_plan",

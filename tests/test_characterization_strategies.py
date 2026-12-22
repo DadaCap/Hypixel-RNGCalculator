@@ -32,7 +32,7 @@ def test_item_data(slayer, golden, slayer_name):
     golden(f"items/{slayer_name}", [asdict(i) for i in items])
 
 
-@pytest.mark.parametrize("function", ["always", "to", "from"])
+@pytest.mark.parametrize("function", ["always", "to"])
 @pytest.mark.parametrize("name", SETUPS)
 @pytest.mark.parametrize("slayer_name", SLAYERS)
 def test_estimates_by_setup(slayer, golden, slayer_name, name, function):
@@ -47,7 +47,7 @@ def test_raw_meter_value(slayer, golden, slayer_name, name):
 
 
 @pytest.mark.parametrize("multipliers", MULTIPLIERS)
-@pytest.mark.parametrize("function", ["always", "to", "from"])
+@pytest.mark.parametrize("function", ["always", "to"])
 def test_estimates_by_multiplier(slayer, golden, function, multipliers):
     estimate = getattr(slayer, f"estimated_value_if_selected_{function}")
     result = estimate(make_setup(slayer, "WOLF", SETUPS["tier4"]), *multipliers)

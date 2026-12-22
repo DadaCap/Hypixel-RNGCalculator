@@ -1,9 +1,8 @@
 """Coin value of selecting each item on the RNG meter."""
 
 from ..core.models import MeterDrop
-from ..core.probability import expected_kills, selected_survival_curve
 from ..core.setup import MeterSetup
-from ..core.strategy import search_activate_point, search_deselect_point
+from ..core.strategy import best_meter_use
 from .prices import PriceBundle, get_prices, price_for
 
 
@@ -25,44 +24,29 @@ def raw_meter_value(setup: MeterSetup) -> dict[str, float]:
 def estimated_value_if_selected_always(
     setup: MeterSetup, base_multiplier: float = 1.0, max_multiplier: float = 3.0
 ) -> dict[str, tuple[float, float]]:
-    """Return (coins per EXP, expected kills) by item id when the item stays selected."""
+    """Return (coins per EXP, average kills per drop) by item id when the item stays selected."""
     prices = get_prices()
     exp = setup.exp_per_action
     result = {}
     for drop in setup.drops():
-        kills = expected_kills(
-            selected_survival_curve(drop.chance, drop.required_exp, exp, base_multiplier, max_multiplier)
-        )
-        result[drop.skyblock_id] = (coins_per_exp(drop_value(drop, prices), kills, exp), kills)
+        use = best_meter_use(drop.chance, drop.required_exp, exp, base_multiplier, max_multiplier, always_selected=True)
+        cpe = coins_per_exp(drop_value(drop, prices), use.kills_per_drop, exp)
+        result[drop.skyblock_id] = (cpe, use.kills_per_drop)
     return result
 
 
 def estimated_value_if_selected_to(
     setup: MeterSetup, base_multiplier: float = 1.0, max_multiplier: float = 3.0
 ) -> dict[str, tuple[float, float, float]]:
-    """Return (coins per EXP, expected kills, EXP at which to deselect) by item id."""
+    """Return (coins per EXP, average kills per drop, EXP at which to deselect) by item id.
+
+    The item is selected again when the meter is full.
+    """
     prices = get_prices()
     exp = setup.exp_per_action
     result = {}
     for drop in setup.drops():
-        best = search_deselect_point(drop.chance, drop.required_exp, exp, base_multiplier, max_multiplier)
-        result[drop.skyblock_id] = (
-            coins_per_exp(drop_value(drop, prices), best.expected_kills, exp),
-            best.expected_kills,
-            min(drop.required_exp, best.switch_kill * exp),
-        )
-    return result
-
-
-def estimated_value_if_selected_from(
-    setup: MeterSetup, base_multiplier: float = 1.0, max_multiplier: float = 3.0
-) -> dict[str, tuple[float, float]]:
-    """Return (coins per EXP, expected kills) by item id when selected at the best moment."""
-    prices = get_prices()
-    exp = setup.exp_per_action
-    result = {}
-    for drop in setup.drops():
-        best = search_activate_point(drop.chance, drop.required_exp, exp, base_multiplier, max_multiplier)
-        kills = best.expected_kills
-        result[drop.skyblock_id] = (coins_per_exp(drop_value(drop, prices), kills, exp), kills)
+        use = best_meter_use(drop.chance, drop.required_exp, exp, base_multiplier, max_multiplier)
+        cpe = coins_per_exp(drop_value(drop, prices), use.kills_per_drop, exp)
+        result[drop.skyblock_id] = (cpe, use.kills_per_drop, use.deselect_exp)
     return result
