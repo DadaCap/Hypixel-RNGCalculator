@@ -37,6 +37,8 @@ All values are averages over many drops. The Meter column says when to select th
 Deselecting can be better because a drop of the selected item resets the meter, while a drop of an item that is not
 selected does not touch it. For a rare item, that loss outweighs the better chance from about half of the meter.
 
+There is also a [Rust version](rust/README.md) with a window, which can import your profile from the Hypixel API.
+
 ## Slayer
 
 Meters: `zombie`, `spider`, `wolf`, `enderman`, `blaze`, `vampire`.

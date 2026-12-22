@@ -1,0 +1,16 @@
+[package]
+name = "rng-meter-app"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+gpui-kit = "1.0.0"
+rng-meter = { path = "../calculator" }
+serde_json = "1"
+
+[features]
+# In-process UI driver for debug builds, see gpui_kit::driver.
+driver = ["gpui-kit/driver"]
+
+[dev-dependencies]
+gpui-kit = { version = "1.0.0", features = ["test-support"] }
