@@ -519,7 +519,7 @@ fn main() {
     gpui_kit::application().with_assets(gpui_kit::assets::Assets).run(|cx| {
         gpui_kit::init(cx);
         let options = WindowOptions {
-            window_bounds: Some(WindowBounds::centered(None, size(px(1390.), px(860.)), cx)),
+            window_bounds: Some(WindowBounds::centered(None, size(px(1450.), px(860.)), cx)),
             window_min_size: Some(size(px(960.), px(560.))),
             ..TitleBar::window_options()
         };

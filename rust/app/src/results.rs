@@ -22,7 +22,7 @@ enum Field {
 
 const FIELDS: [(Field, f32); 7] = [
     (Field::Name, 218.),
-    (Field::MeterUse, 160.),
+    (Field::MeterUse, 220.),
     (Field::Gain, 95.),
     (Field::CoinsPerAction, 105.),
     (Field::CoinsPerExp, 90.),
@@ -46,10 +46,10 @@ impl Field {
     fn text(self, row: &Row) -> String {
         match self {
             Self::Name => row.name.into(),
-            // Shorter than its usual text, to fit the column.
             Self::MeterUse => match row.meter_use {
-                MeterUse::UpTo(exp) => format!("≤ {} or full", number(exp, 0)),
-                other => other.to_string(),
+                MeterUse::UpTo(exp) => format!("Until {} XP, then at full", number(exp, 0)),
+                MeterUse::WhenFull => "Only at full".into(),
+                MeterUse::Always => "Always".into(),
             },
             Self::Gain => number(row.gain, 0),
             Self::CoinsPerAction => number(row.coins_per_action, 0),
