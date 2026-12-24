@@ -15,7 +15,7 @@ jobs:
         shell: bash
         working-directory: rust
     env:
-      # Without it, the programs need the Visual C++ runtime, which not every PC has.
+      # Without it, the app needs the Visual C++ runtime, which not every PC has.
       RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@v7
@@ -23,8 +23,8 @@ jobs:
         run: grep -qxF "version = \"${GITHUB_REF_NAME#v}\"" <(tr -d '\r' < Cargo.toml)
       - run: rustup update stable --no-self-update && rustup default stable
       - run: cargo test --workspace --release --locked
-      - run: cargo build --workspace --release --locked
+      - run: cargo build -p rng-meter-app --release --locked
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes target/release/rng-meter-app.exe target/release/rng-meter.exe
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes target/release/rng-meter-app.exe

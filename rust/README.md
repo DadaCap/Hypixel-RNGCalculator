@@ -3,7 +3,7 @@
 A Rust version of the Python calculator in this repository, with a command line and a window made with
 [GPUI](https://gpui.rs) and [GPUI Kit](https://gpui-kit.com).
 
-Windows programs are on the [releases page](https://github.com/DadaCap/Hypixel-RNGCalculator/releases/latest). They are not signed, so Windows may show a warning the first time.
+The window is on the [releases page](https://github.com/DadaCap/Hypixel-RNGCalculator/releases/latest) as an `.exe`. It is not signed, so Windows may show a warning the first time.
 
 ## Build
 
@@ -58,4 +58,4 @@ git tag v0.2.0
 git push origin main v0.2.0
 ```
 
-GitHub then runs the tests, builds the Windows programs and publishes the release (`.github/workflows/release.yml`).
+GitHub then runs the tests, builds the window and publishes the release (`.github/workflows/release.yml`).
