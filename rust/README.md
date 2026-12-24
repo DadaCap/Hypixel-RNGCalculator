@@ -1,7 +1,13 @@
 # RNG Meter in Rust
 
 A Rust version of the Python calculator in this repository, with a command line and a window made with
-[GPUI](https://gpui.rs) and [GPUI Kit](https://gpui-kit.com). It needs Rust and, on Windows, the Visual Studio C++ tools.
+[GPUI](https://gpui.rs) and [GPUI Kit](https://gpui-kit.com).
+
+Windows programs are on the [releases page](https://github.com/DadaCap/Hypixel-RNGCalculator/releases/latest). They are not signed, so Windows may show a warning the first time.
+
+## Build
+
+You need Rust and, on Windows, the Visual Studio C++ tools.
 
 ```powershell
 cargo run --release -p rng-meter-app                        # window
@@ -41,3 +47,15 @@ to the Python calculations or data, update the Rust code and create the expected
 ```powershell
 python rust/calculator/tests/make_reference.py
 ```
+
+## Release
+
+Set the new `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, commit both, then push a tag with the
+same version:
+
+```powershell
+git tag v0.2.0
+git push origin main v0.2.0
+```
+
+GitHub then runs the tests, builds the Windows programs and publishes the release (`.github/workflows/release.yml`).

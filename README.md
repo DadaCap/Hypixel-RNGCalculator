@@ -38,6 +38,7 @@ Deselecting can be better because a drop of the selected item resets the meter, 
 selected does not touch it. For a rare item, that loss outweighs the better chance from about half of the meter.
 
 There is also a [Rust version](rust/README.md) with a window, which can import your profile from the Hypixel API.
+[Download it for Windows](https://github.com/DadaCap/Hypixel-RNGCalculator/releases/latest).
 
 ## Slayer
 
